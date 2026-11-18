@@ -202,19 +202,24 @@
                         <span style="font-size: 20px;">📅</span>
                         <h3 style="margin: 0; color: #2e7d32;">Escala Mensal de Pregação</h3>
                     </div>
-                    <div class="table-responsive" style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+
+                    <!-- 🟢 INJEÇÃO: Menu Seletor de Semanas (Pregação) -->
+                    <div id="containerFiltroPregacao" style="margin-bottom: 15px; display: none;">
+                        <label for="selectSemanaPregacao" style="font-size: 13px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Selecione a Semana:</label>
+                        <select id="selectSemanaPregacao" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background-color: #f8f9fa; font-size: 14px; font-weight: bold; color: #2e7d32; outline: none;"></select>
+                    </div>
+
+                    <div style="overflow: hidden;"> <!-- Removido o overflow-x:auto para travar o scroll -->
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
                             <thead>
-                                <tr style="border-bottom: 2px solid #eee; color: #666;">
-                                    <th style="padding: 6px 3px; text-align: left; font-size: 12px;">Data</th>
-                                    <th style="padding: 6px 3px; text-align: left; font-size: 12px;">Hora</th>
-                                    <th style="padding: 6px 3px; text-align: left; font-size: 12px;">Local</th>
-                                    <th style="padding: 6px 3px; text-align: center; font-size: 12px;">Território</th>
-                                    <th style="padding: 6px 3px; text-align: left; font-size: 12px;">Dirigente</th>
+                                <tr style="border-bottom: 2px solid #eee; color: #666; font-size: 12px;">
+                                    <th style="padding: 8px 5px; text-align: left; width: 30%;">Quando</th>
+                                    <th style="padding: 8px 5px; text-align: left; width: 45%;">Onde</th>
+                                    <th style="padding: 8px 5px; text-align: left; width: 25%;">Dirigente</th>
                                 </tr>
                             </thead>
                             <tbody id="corpo-escala-pregacao">
-                                <tr><td colspan="3" style="padding: 15px; text-align: center; color: #999;">A carregar escala do mês...</td></tr>
+                                <tr><td colspan="3" style="padding: 15px; text-align: center; color: #999; font-size: 13px;">A carregar escala...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1299,80 +1304,156 @@
             }, 500);
         };
 
+        // 🟢 INJEÇÃO: Memórias da Pregação
+        let semanasAgrupadasPregacao = {};
+
         async function carregarEscalaMensalPregacao() {
             const corpo = document.getElementById('corpo-escala-pregacao');
+            const selectSemana = document.getElementById('selectSemanaPregacao');
+            const containerFiltro = document.getElementById('containerFiltroPregacao');
+            
             try {
-                // Buscamos o documento de configuração da pregação
                 const docRef = doc(db, "configuracoes", "escala_pregacao");
                 const docSnap = await getDoc(docRef);
 
                 if (docSnap.exists()) {
-                    const dados = docSnap.data();
-                    const lista = dados.dias || []; // Assumindo que guardamos um array de objetos
+                    const lista = docSnap.data().dias || [];
 
                     if (lista.length === 0) {
-                        corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center;">Nenhuma escala definida para este mês.</td></tr>';
+                        corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px;">Nenhuma escala definida para este mês.</td></tr>';
                         return;
                     }
 
-                   // 1. Busca a lista de mapas/territórios do Firebase
+                    // 1. Busca os mapas para criar os botões já formatados
                     let listaTerritoriosMapas = [];
                     try {
                         const docTerritorios = await getDoc(doc(db, "configuracoes", "territorios_mapas"));
-                        if (docTerritorios.exists()) {
-                            listaTerritoriosMapas = docTerritorios.data().lista || [];
-                        }
-                    } catch (errTerr) {
-                        console.warn("Aviso ao carregar mapas de territórios:", errTerr);
-                    }
+                        if (docTerritorios.exists()) listaTerritoriosMapas = docTerritorios.data().lista || [];
+                    } catch (errTerr) { console.warn("Aviso: ", errTerr); }
 
-                    // 2. Ordenar por data e hora (fuso e horário cronológico exato)
-                    lista.sort((a, b) => {
-                        const dataHoraA = new Date(`${a.data}T${a.hora || '00:00'}`);
-                        const dataHoraB = new Date(`${b.data}T${b.hora || '00:00'}`);
-                        return dataHoraA - dataHoraB;
-                    });
-
-                    let html = '';
+                    // 2. Prepara os dados (Injeta o HTML do mapa no próprio objeto)
                     lista.forEach(item => {
-                        // Cruza o nome do território da escala com a lista de mapas cadastrados
                         const nomeTerr = (item.territorio || '').trim();
                         const terrEncontrado = listaTerritoriosMapas.find(t => t.nome && t.nome.trim().toLowerCase() === nomeTerr.toLowerCase());
 
-                        let territorioHtml = '';
                         if (terrEncontrado && terrEncontrado.link && terrEncontrado.link.trim() !== '') {
                             const nomeEscapado = terrEncontrado.nome.replace(/'/g, "\\'");
                             const linkEscapado = terrEncontrado.link.replace(/'/g, "\\'");
-                            territorioHtml = `<button onclick="abrirModalTerritorio('${nomeEscapado}', '${linkEscapado}')" style="background: #fbe9e7; border: 1px solid #ffccbc; color: #d84315; font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 4px; padding: 2px 5px; display: inline-flex; align-items: center; gap: 3px;" title="Clique para ver o mapa">🗺️ ${item.territorio}</button>`;
+                            item.htmlTerritorio = `<button onclick="abrirModalTerritorio('${nomeEscapado}', '${linkEscapado}')" style="background: #fbe9e7; border: 1px solid #ffccbc; color: #d84315; font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 4px; padding: 2px 6px; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;" title="Ver Mapa">🗺️ ${item.territorio}</button>`;
                         } else {
-                            territorioHtml = `<span style="color: #e65100; font-weight: bold;">${item.territorio || '---'}</span>`;
+                            item.htmlTerritorio = `<div style="color: #e65100; font-weight: bold; font-size: 11px; margin-top: 4px; background: #fff3e0; display: inline-block; padding: 2px 6px; border-radius: 4px;">📍 ${item.territorio || '---'}</div>`;
                         }
-
-                       // 🟢 MÁGICA: Array de dias e cálculo do dia da semana
-                        const diasDaSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
-                        const diaSemanaTexto = diasDaSemana[new Date(item.data + "T12:00:00").getDay()];
-
-                        html += `
-                            <tr style="border-bottom: 1px solid #f5f5f5;">
-                                <td style="padding: 6px 3px; font-size: 12px; font-weight: bold; color: #2e7d32; white-space: nowrap;">
-                                    <div>${formatarDataBR(item.data)}</div>
-                                    <div style="font-size: 10px; color: #666; font-weight: normal;">${diaSemanaTexto}</div>
-                                </td>
-                                <td style="padding: 6px 3px; font-size: 12px; font-weight: bold; color: #333; white-space: nowrap;">${item.hora || '--:--'}</td>
-                                <td style="padding: 6px 3px; font-size: 12px; color: #333; word-break: break-word;">${item.local}</td>
-                                <td style="padding: 6px 3px; font-size: 12px; text-align: center;">${territorioHtml}</td>
-                                <td style="padding: 6px 3px; font-size: 12px; font-weight: 600; word-break: break-word;">${item.dirigente}</td>
-                            </tr>
-                        `;
                     });
-                    corpo.innerHTML = html;
+
+                    // 3. AGRUPA POR SEMANAS (Segunda a Domingo)
+                    semanasAgrupadasPregacao = {};
+                    
+                    lista.forEach(item => {
+                        const d = new Date(item.data + "T12:00:00");
+                        const diffSegunda = d.getDay() === 0 ? -6 : 1 - d.getDay();
+                        const seg = new Date(d);
+                        seg.setDate(d.getDate() + diffSegunda);
+                        
+                        const dom = new Date(seg);
+                        dom.setDate(seg.getDate() + 6);
+                        
+                        const chaveSemana = `${obterDataLocalYMD(seg)}|${obterDataLocalYMD(dom)}`;
+                        const nomeSemanaVisivel = `Semana de ${formatarDataBR(obterDataLocalYMD(seg))} a ${formatarDataBR(obterDataLocalYMD(dom))}`;
+
+                        if (!semanasAgrupadasPregacao[chaveSemana]) {
+                            semanasAgrupadasPregacao[chaveSemana] = { nome: nomeSemanaVisivel, itens: [] };
+                        }
+                        semanasAgrupadasPregacao[chaveSemana].itens.push(item);
+                    });
+
+                    // 4. FILTRA E CRIA O MENU
+                    const hoje = new Date();
+                    hoje.setHours(0,0,0,0);
+
+                    let chavesOrdenadas = Object.keys(semanasAgrupadasPregacao).sort();
+                    
+                    // Remove semanas onde o Domingo já passou
+                    chavesOrdenadas = chavesOrdenadas.filter(chave => {
+                        const strDom = chave.split('|')[1];
+                        const dataDom = new Date(strDom + "T23:59:59");
+                        return dataDom >= hoje; 
+                    });
+
+                    if(chavesOrdenadas.length > 0) {
+                        selectSemana.innerHTML = '';
+                        let semanaSelecionada = chavesOrdenadas[0]; 
+                        
+                        chavesOrdenadas.forEach(chave => {
+                            const [strSeg, strDom] = chave.split('|');
+                            if (hoje >= new Date(strSeg+"T00:00:00") && hoje <= new Date(strDom+"T23:59:59")) {
+                                semanaSelecionada = chave;
+                            }
+                            
+                            const opt = document.createElement('option');
+                            opt.value = chave;
+                            opt.innerText = semanasAgrupadasPregacao[chave].nome;
+                            if (chave === semanaSelecionada) opt.selected = true;
+                            
+                            selectSemana.appendChild(opt);
+                        });
+
+                        containerFiltro.style.display = 'block';
+                        
+                        desenharTabelaPregacao(semanaSelecionada);
+                        
+                        selectSemana.onchange = (e) => desenharTabelaPregacao(e.target.value);
+                    } else {
+                        containerFiltro.style.display = 'none';
+                        corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Nenhuma saída futura configurada.</td></tr>';
+                    }
+
                 } else {
-                    corpo.innerHTML = '<tr><td colspan="5" style="padding: 15px; text-align: center; font-size: 13px;">Escala não configurada.</td></tr>';
+                    corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px;">Escala não configurada.</td></tr>';
                 }
             } catch (e) {
                 console.error("Erro ao carregar escala de pregação:", e);
-                corpo.innerHTML = '<tr><td colspan="5" style="padding: 15px; text-align: center; color: red; font-size: 13px;">Erro ao carregar dados.</td></tr>';
+                corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; color: red; font-size: 13px;">Erro ao carregar dados.</td></tr>';
             }
+        }
+
+        // 🟢 INJEÇÃO: Função de Renderização de 3 Colunas Inteligentes
+        function desenharTabelaPregacao(chaveSemana) {
+            const corpo = document.getElementById('corpo-escala-pregacao');
+            const semana = semanasAgrupadasPregacao[chaveSemana];
+            
+            if (!semana || semana.itens.length === 0) {
+                corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Nenhuma saída nesta semana.</td></tr>';
+                return;
+            }
+
+            semana.itens.sort((a, b) => {
+                const dataHoraA = new Date(`${a.data}T${a.hora || '00:00'}`);
+                const dataHoraB = new Date(`${b.data}T${b.hora || '00:00'}`);
+                return dataHoraA - dataHoraB;
+            });
+
+            let html = '';
+            semana.itens.forEach(item => {
+                const diasDaSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+                const diaSemanaTexto = diasDaSemana[new Date(item.data + "T12:00:00").getDay()];
+
+                html += `
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                        <td style="padding: 12px 5px; vertical-align: top; width: 30%;">
+                            <div style="font-weight: bold; color: #2e7d32; font-size: 13px; letter-spacing: -0.5px;">${formatarDataBR(item.data).slice(0, 5)}</div>
+                            <div style="font-size: 11px; color: #666; margin-top: 2px;">${diaSemanaTexto} • <strong>${item.hora || '--:--'}</strong></div>
+                        </td>
+                        <td style="padding: 12px 5px; vertical-align: top; width: 45%;">
+                            <div style="font-weight: bold; color: #333; font-size: 13px; line-height: 1.3;">${item.local}</div>
+                            ${item.htmlTerritorio}
+                        </td>
+                        <td style="padding: 12px 5px; vertical-align: top; width: 25%;">
+                            <div style="font-weight: 700; font-size: 13px; color: #1a73e8; line-height: 1.3; text-transform: uppercase;">${item.dirigente}</div>
+                        </td>
+                    </tr>
+                `;
+            });
+            corpo.innerHTML = html;
         }
 
         // --- FUNÇÕES DO MODAL POP-UP DE MAPA DE TERRITÓRIO (AGORA COM ZOOM) ---
