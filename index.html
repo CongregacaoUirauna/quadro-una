@@ -196,20 +196,20 @@
         <div id="seccao-portal" class="hidden">
             <div id="banner-relatorio-container" class="hidden"></div>
 
+            <!-- 1. ESCALA MENSAL DE PREGAÇÃO -->
             <div class="card" style="border-left: 5px solid #2e7d32;">
                 <div style="padding: 20px;">
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
                         <span style="font-size: 20px;">📅</span>
-                        <h3 style="margin: 0; color: #2e7d32;">Escala Mensal de Pregação</h3>
+                        <h3 style="margin: 0; font-size: 18px; color: #2e7d32;">Escala Mensal de Pregação</h3>
                     </div>
 
-                    <!-- 🟢 INJEÇÃO: Menu Seletor de Semanas (Pregação) -->
                     <div id="containerFiltroPregacao" style="margin-bottom: 15px; display: none;">
                         <label for="selectSemanaPregacao" style="font-size: 13px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Selecione a Semana:</label>
                         <select id="selectSemanaPregacao" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background-color: #f8f9fa; font-size: 14px; font-weight: bold; color: #2e7d32; outline: none;"></select>
                     </div>
 
-                    <div style="overflow: hidden;"> <!-- Removido o overflow-x:auto para travar o scroll -->
+                    <div style="overflow: hidden;">
                         <table style="width: 100%; border-collapse: collapse; text-align: left;">
                             <thead>
                                 <tr style="border-bottom: 2px solid #eee; color: #666; font-size: 12px;">
@@ -226,54 +226,55 @@
                 </div>
             </div>
 
-            <div class="mural-secao" style="margin-top: 20px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 15px;">
-                <h3 style="margin-top: 0; color: #1565c0; border-bottom: 1px solid #eee; padding-bottom: 10px; font-size: 16px;">📌 Escala de Testemunho Público</h3>
-                
-                <!-- 🟢 INJEÇÃO: Menu Seletor de Semanas -->
-                <div id="containerFiltroTestemunho" style="margin-bottom: 15px; display: none;">
-                    <label for="selectSemanaTestemunho" style="font-size: 13px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Selecione a Semana:</label>
-                    <select id="selectSemanaTestemunho" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background-color: #f8f9fa; font-size: 14px; font-weight: bold; color: #0d47a1; outline: none;"></select>
-                </div>
-
-                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-                    <thead style="background: #e3f2fd;">
-                        <tr>
-                            <th style="padding: 6px 3px; text-align: left; font-size: 12px; color: #0d47a1;">Data</th>
-                            <th style="padding: 6px 3px; text-align: left; font-size: 12px; color: #0d47a1;">Hora</th>
-                            <th style="padding: 6px 3px; text-align: left; font-size: 12px; color: #0d47a1;">Local</th>
-                            <th style="padding: 6px 3px; text-align: left; font-size: 12px; color: #0d47a1;">Designados</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelaTestemunhoPublico">
-                        <tr><td colspan="4" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Carregando Escala...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="card" id="card-limpeza-mensal">
+            <!-- 2. ESCALA DE TESTEMUNHO PÚBLICO (Padronizada) -->
+            <div class="card" style="border-left: 5px solid #1565c0;">
                 <div style="padding: 20px;">
-                    <h3 style="margin: 0 0 15px 0; color: #00796b; display: flex; align-items: center; gap: 10px;">
-                        <span>🧹</span> Escala de Limpeza do Mês
-                    </h3>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <span style="font-size: 20px;">📌</span>
+                        <h3 style="margin: 0; font-size: 18px; color: #1565c0;">Escala de Testemunho Público</h3>
+                    </div>
+
+                    <div id="containerFiltroTestemunho" style="margin-bottom: 15px; display: none;">
+                        <label for="selectSemanaTestemunho" style="font-size: 13px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Selecione a Semana:</label>
+                        <select id="selectSemanaTestemunho" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; background-color: #f8f9fa; font-size: 14px; font-weight: bold; color: #1565c0; outline: none;"></select>
+                    </div>
+
+                    <div style="overflow: hidden;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #eee; color: #666; font-size: 12px;">
+                                    <th style="padding: 8px 5px; text-align: left; width: 30%;">Quando</th>
+                                    <th style="padding: 8px 5px; text-align: left; width: 35%;">Local</th>
+                                    <th style="padding: 8px 5px; text-align: left; width: 35%;">Designados</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaTestemunhoPublico">
+                                <tr><td colspan="3" style="padding: 15px; text-align: center; color: #999; font-size: 13px;">A carregar escala...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ESCALA DE LIMPEZA DO MÊS (Padronizada) -->
+            <div class="card" id="card-limpeza-mensal" style="border-left: 5px solid #00796b;">
+                <div style="padding: 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <span style="font-size: 20px;">🧹</span>
+                        <h3 style="margin: 0; font-size: 18px; color: #00796b;">Escala de Limpeza do Mês</h3>
+                    </div>
                     <div id="conteudo-limpeza-consolidada" style="font-size: 14px;"></div>
                 </div>
             </div>
-            <div class="card">
+
+            <!-- 4. MURAL DA CONGREGAÇÃO (Padronizada) -->
+            <div class="card" style="border-left: 5px solid var(--cor-destaque);">
                 <div style="padding: 20px;">
-                    <h3 style="margin: 0 0 15px 0; color: var(--cor-destaque); display: flex; align-items: center; gap: 10px;">
-                        <span>📝</span> Mural da Congregação
-                    </h3>
-                    <div id="txt-mural-avisos" style="white-space: pre-wrap; line-height: 1.6; color: #444;">Nenhum aviso no momento.</div>
-                </div>
-            </div>
-            <div class="card" style="border-left: 5px solid #ef6c00;">
-                <div style="padding: 20px;">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                        <span style="font-size: 20px;">📍</span>
-                        <h3 style="margin: 0; color: #ef6c00;">Ponto de Parada Atual</h3>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <span style="font-size: 20px;">📝</span>
+                        <h3 style="margin: 0; font-size: 18px; color: var(--cor-destaque);">Mural da Congregação</h3>
                     </div>
-                    <p id="txt-ponto-parada" style="font-size: 18px; font-weight: bold; margin: 0; color: #333;">A carregar local...</p>
-                    <small style="color: #666; display: block; margin-top: 5px;">Atualizado em tempo real pelos responsáveis.</small>
+                    <div id="txt-mural-avisos" style="white-space: pre-wrap; line-height: 1.6; color: #444; font-size: 14px;">Nenhum aviso no momento.</div>
                 </div>
             </div>
         </div>
@@ -1024,37 +1025,20 @@
         async function carregarDadosMural() {
             try {
                 // 1. Busca os Anúncios e Configurações (Mural/Pregação)
-                // Nota: Assumimos que o admin salva na coleção 'configuracoes' no doc 'mural_pregação'
                 const docRef = doc(db, "configuracoes", "mural_pregacao");
                 const docSnap = await getDoc(docRef);
 
                 if (docSnap.exists()) {
                     const dados = docSnap.data();
-                    
-                    // Ponto de Parada: Renderização de Lista (Agora dentro do escopo correto)
-                    const containerPonto = document.getElementById('txt-ponto-parada');
-                    const pontos = dados.pontos_parada_array || [];
-                    
-                    if (pontos.length > 0) {
-                        containerPonto.innerHTML = `
-                            <ul style="margin: 10px 0 0 0; padding-left: 20px; text-align: left;">
-                                ${pontos.map(p => `<li style="margin-bottom: 5px;">${p}</li>`).join('')}
-                            </ul>
-                        `;
-                    } else {
-                        containerPonto.innerText = "Nenhum ponto de parada ativo no momento.";
-                    }
-                    
+
                     // Avisos com Conversor Automático de Links
                     const textoAviso = dados.aviso_texto || "Sem avisos esporádicos.";
                     
-                    // O "Motor" que caça links (Expressão Regular) e transforma em tag <a>
                     const urlRegex = /(https?:\/\/[^\s]+)/g;
                     const textoComLinks = textoAviso.replace(urlRegex, function(url) {
                         return `<a href="${url}" target="_blank" style="color: #1a73e8; text-decoration: underline; font-weight: 500;">${url}</a>`;
                     });
                     
-                    // Usamos innerHTML para o navegador desenhar o link azul clicável
                     document.getElementById('txt-mural-avisos').innerHTML = textoComLinks;
 
                     // Relatórios (Banner de Destaque)
@@ -1073,9 +1057,6 @@
                     } else {
                         bannerRel.classList.add('hidden');
                     }
-                } else {
-                    // Fallback de segurança caso o documento ainda não exista no Firebase
-                    document.getElementById('txt-ponto-parada').innerText = "Nenhum ponto de parada ativo no momento.";
                 }
                 
                 // 2. Mágica da Limpeza Consolidada
@@ -1206,17 +1187,17 @@
                 let htmlDestaque = '';
                 if (eventoAlvo) {
                     htmlDestaque = `
-                        <div style="background: #e0f2f1; border-left: 5px solid #00796b; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-                            <div style="font-weight: bold; color: #004d40; margin-bottom: 15px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #b2dfdb; padding-bottom: 10px;">
+                        <div style="background: #e0f2f1; border-left: 5px solid #00796b; padding: 16px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <div style="font-weight: bold; color: #004d40; margin-bottom: 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #b2dfdb; padding-bottom: 10px;">
                                 <span>${eventoAlvo.titulo}</span>
-                                <span style="background: #00796b; color: white; padding: 4px 10px; border-radius: 12px; font-size: 13px;">${formatarDataBR(eventoAlvo.dataLabel)}</span>
+                                <span style="background: #00796b; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px;">${formatarDataBR(eventoAlvo.dataLabel)}</span>
                             </div>
-                            <div style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 15px; line-height: 1.6; color: #00695c; font-weight: bold;">${eventoAlvo.texto}</div>
+                            <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: #004d40; font-weight: 600;">${eventoAlvo.texto}</div>
                         </div>
                     `;
                 } else {
                     htmlDestaque = `
-                        <div style="background: #f5f5f5; border-left: 5px solid #9e9e9e; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; color: #666;">
+                        <div style="background: #f5f5f5; border-left: 5px solid #9e9e9e; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; color: #666; font-size: 14px;">
                             Nenhuma limpeza designada nas próximas semanas.
                         </div>
                     `;
@@ -1225,14 +1206,14 @@
                 // 6. Construção Visual - Tabela Completa (Oculta)
                 let htmlTabelaCompleta = `
                     <div id="tabela-limpeza-completa" style="display: none; margin-top: 20px; animation: fadeIn 0.3s;">
-                        <h4 style="color: #00796b; margin-bottom: 10px; border-bottom: 2px solid #e0f2f1; padding-bottom: 5px;">Escala Completa das Próximas Semanas</h4>
+                        <h4 style="color: #00796b; margin-bottom: 10px; border-bottom: 2px solid #e0f2f1; padding-bottom: 5px; font-size: 15px;">Escala Completa das Próximas Semanas</h4>
                         <div class="table-responsive" style="overflow-x: auto;">
                             <table style="width: 100%; border-collapse: collapse; text-align: left; background: #fff; border: 1px solid #ddd; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                                 <thead>
-                                    <tr style="background: #e0f2f1; color: #00796b; font-size: 13px;">
-                                        <th style="padding: 12px; border-bottom: 2px solid #b2dfdb;">Semana</th>
-                                        <th style="padding: 12px; border-bottom: 2px solid #b2dfdb;">☀️ Meio de Semana</th>
-                                        <th style="padding: 12px; border-bottom: 2px solid #b2dfdb;">🌙 Fim de Semana</th>
+                                    <tr style="background: #e0f2f1; color: #00796b; font-size: 12px;">
+                                        <th style="padding: 10px; border-bottom: 2px solid #b2dfdb;">Semana</th>
+                                        <th style="padding: 10px; border-bottom: 2px solid #b2dfdb;">☀️ Meio de Semana</th>
+                                        <th style="padding: 10px; border-bottom: 2px solid #b2dfdb;">🌙 Fim de Semana</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1242,9 +1223,9 @@
                     if (p.texto_limpeza_meio || p.texto_limpeza_fim) {
                         htmlTabelaCompleta += `
                             <tr style="border-bottom: 1px solid #eee;">
-                                <td style="padding: 12px; font-weight: bold; color: #00695c; font-size: 13px; vertical-align: top;">${formatarDataBR(p.data)}</td>
-                                <td style="padding: 12px; white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 12px; color: #444; vertical-align: top; background: #fafafa; border-right: 1px solid #fff;">${p.texto_limpeza_meio || '-'}</td>
-                                <td style="padding: 12px; white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 12px; color: #444; vertical-align: top; background: #fafafa;">${p.texto_limpeza_fim || '-'}</td>
+                                <td style="padding: 10px; font-weight: bold; color: #00695c; font-size: 13px; vertical-align: top;">${formatarDataBR(p.data)}</td>
+                                <td style="padding: 10px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: #444; vertical-align: top; background: #fafafa; border-right: 1px solid #fff;">${p.texto_limpeza_meio || '-'}</td>
+                                <td style="padding: 10px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: #444; vertical-align: top; background: #fafafa;">${p.texto_limpeza_fim || '-'}</td>
                             </tr>
                         `;
                     }
@@ -1557,7 +1538,7 @@
                     listaTestemunhoBruta = docSnap.data().dias || [];
                     
                     if (listaTestemunhoBruta.length === 0) {
-                        corpo.innerHTML = '<tr><td colspan="4" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Escala não configurada.</td></tr>';
+                        corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Escala não configurada.</td></tr>';
                         return;
                     }
 
@@ -1664,25 +1645,32 @@
                     } else {
                         // Se todas as semanas cadastradas já ficaram no passado
                         containerFiltro.style.display = 'none';
-                        corpo.innerHTML = '<tr><td colspan="4" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Nenhuma escala futura configurada.</td></tr>';
+                        corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Nenhuma escala futura configurada.</td></tr>';
                     }
 
                 } else {
-                    corpo.innerHTML = '<tr><td colspan="4" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Escala não configurada.</td></tr>';
+                    corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Escala não configurada.</td></tr>';
                 }
             } catch (e) {
                 console.error("Erro ao carregar escala de testemunho:", e);
-                corpo.innerHTML = '<tr><td colspan="4" style="padding: 15px; text-align: center; color: red; font-size: 13px;">Erro ao carregar dados.</td></tr>';
+                corpo.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; color: red; font-size: 13px;">Erro ao carregar dados.</td></tr>';
             }
         }
 
-        // 🟢 INJEÇÃO: Função que desenha a tabela filtrada
+        // 🟢 INJEÇÃO: Função que desenha a tabela filtrada (Padronizada em 3 Colunas)
         function desenharTabelaTestemunho(chaveSemana) {
             const corpo = document.getElementById('tabelaTestemunhoPublico');
             const semana = semanasAgrupadasTestemunho[chaveSemana];
-            
+            corpo.textContent = '';
+
             if (!semana || semana.itens.length === 0) {
-                corpo.innerHTML = '<tr><td colspan="4" style="padding: 15px; text-align: center; font-size: 13px; color: #666;">Nenhuma saída nesta semana.</td></tr>';
+                const trVazio = document.createElement('tr');
+                const tdVazio = document.createElement('td');
+                tdVazio.colSpan = 3;
+                tdVazio.style.cssText = 'padding: 15px; text-align: center; font-size: 13px; color: #666;';
+                tdVazio.textContent = 'Nenhuma saída nesta semana.';
+                trVazio.appendChild(tdVazio);
+                corpo.appendChild(trVazio);
                 return;
             }
 
@@ -1693,35 +1681,72 @@
                 return dataHoraA - dataHoraB;
             });
 
-            let html = '';
+            const diasDaSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
             semana.itens.forEach(item => {
-                let nomesDesignados = item.desig1;
-                if (item.desig2 && item.desig2.trim() !== '') {
-                    nomesDesignados += ` <br><span style="font-size: 11px; color: #777;">&</span> ${item.desig2}`;
+                const diaSemanaTexto = diasDaSemana[new Date(item.data + "T12:00:00").getDay()];
+
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #f0f0f0';
+
+                // Coluna 1: Quando (Data DD/MM + Dia • Hora + Selo Fixo)
+                const tdQuando = document.createElement('td');
+                tdQuando.style.cssText = 'padding: 12px 5px; vertical-align: top; width: 30%;';
+
+                const divData = document.createElement('div');
+                divData.style.cssText = 'font-weight: bold; color: #1565c0; font-size: 13px; letter-spacing: -0.5px;';
+                divData.textContent = formatarDataBR(item.data).slice(0, 5);
+
+                const divHora = document.createElement('div');
+                divHora.style.cssText = 'font-size: 11px; color: #666; margin-top: 2px;';
+                divHora.appendChild(document.createTextNode(`${diaSemanaTexto} • `));
+                const strongHora = document.createElement('strong');
+                strongHora.textContent = item.hora || '--:--';
+                divHora.appendChild(strongHora);
+
+                tdQuando.appendChild(divData);
+                tdQuando.appendChild(divHora);
+
+                if (item.fixo) {
+                    const badgeFixo = document.createElement('span');
+                    badgeFixo.style.cssText = 'font-size: 10px; color: #2e7d32; background: #e8f5e9; padding: 2px 6px; border-radius: 4px; font-weight: bold; border: 1px solid #c8e6c9; display: inline-block; margin-top: 4px;';
+                    badgeFixo.textContent = '🔄 FIXO';
+                    tdQuando.appendChild(badgeFixo);
                 }
 
-                const diasDaSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
-                const diaSemanaTexto = diasDaSemana[new Date(item.data + "T12:00:00").getDay()];
-                
-                // Selo verde invisível, elegante para saber que é fixo
-                const seloFixo = item.fixo ? `<br><span style="font-size: 9px; color: #2e7d32; background: #e8f5e9; padding: 2px 4px; border-radius: 3px; font-weight: bold; border: 1px solid #c8e6c9; display: inline-block; margin-top: 3px;">🔄 FIXO</span>` : '';
+                // Coluna 2: Local
+                const tdLocal = document.createElement('td');
+                tdLocal.style.cssText = 'padding: 12px 5px; vertical-align: top; width: 35%;';
+                const divLocal = document.createElement('div');
+                divLocal.style.cssText = 'font-weight: bold; color: #333; font-size: 13px; line-height: 1.3;';
+                divLocal.textContent = item.local || '';
+                tdLocal.appendChild(divLocal);
 
-                html += `
-                    <tr style="border-bottom: 1px solid #f5f5f5;">
-                        <td style="padding: 6px 3px; font-size: 12px; font-weight: bold; color: #1565c0; white-space: nowrap; vertical-align: top;">
-                            <div>${formatarDataBR(item.data)}</div>
-                            <div style="font-size: 10px; color: #666; font-weight: normal;">${diaSemanaTexto}</div>
-                        </td>
-                        <td style="padding: 6px 3px; font-size: 12px; font-weight: bold; color: #333; white-space: nowrap; vertical-align: top;">
-                            ${item.hora || '--:--'}
-                            ${seloFixo}
-                        </td>
-                        <td style="padding: 6px 3px; font-size: 12px; color: #333; word-break: break-word; vertical-align: top;">${item.local}</td>
-                        <td style="padding: 6px 3px; font-size: 12px; font-weight: 600; word-break: break-word; vertical-align: top;">${nomesDesignados}</td>
-                    </tr>
-                `;
+                // Coluna 3: Designados
+                const tdDesig = document.createElement('td');
+                tdDesig.style.cssText = 'padding: 12px 5px; vertical-align: top; width: 35%;';
+
+                const divDesig1 = document.createElement('div');
+                divDesig1.style.cssText = 'font-weight: 700; font-size: 13px; color: #1565c0; line-height: 1.3; text-transform: uppercase;';
+                divDesig1.textContent = item.desig1 || '';
+                tdDesig.appendChild(divDesig1);
+
+                if (item.desig2 && item.desig2.trim() !== '') {
+                    const divDesig2 = document.createElement('div');
+                    divDesig2.style.cssText = 'font-weight: 700; font-size: 13px; color: #1565c0; line-height: 1.3; text-transform: uppercase; margin-top: 2px;';
+                    const spanE = document.createElement('span');
+                    spanE.style.cssText = 'font-size: 11px; color: #777; font-weight: normal;';
+                    spanE.textContent = '& ';
+                    divDesig2.appendChild(spanE);
+                    divDesig2.appendChild(document.createTextNode(item.desig2));
+                    tdDesig.appendChild(divDesig2);
+                }
+
+                tr.appendChild(tdQuando);
+                tr.appendChild(tdLocal);
+                tr.appendChild(tdDesig);
+                corpo.appendChild(tr);
             });
-            corpo.innerHTML = html;
         }
         
     </script>
