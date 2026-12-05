@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Central de Mídia - Reuniões</title>
+
+    <link rel="icon" type="image/png" href="https://i.ibb.co/wrgk8F6b/Design-sem-nome.png">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/wrgk8F6b/Design-sem-nome.png">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+        :root {
+            --cor-fundo: #f0f2f5;
+            --cor-card: #ffffff;
+            --cor-texto: #333333;
+            --cor-sec: #666666;
+            --cor-primaria: #1a73e8;
+            --cor-primaria-hover: #1557b0;
+            --cor-sucesso: #2e7d32;
+            --cor-perigo: #c62828;
+            --cor-borda: #e0e0e0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Tela de Login */
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+            background: var(--cor-card);
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--cor-borda);
+        }
+
+        .login-box h1 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+            color: var(--cor-primaria);
+        }
+
+        .login-box p {
+            margin: 0 0 20px 0;
+            font-size: 13.5px;
+            color: var(--cor-sec);
+        }
+
+        .input-campo {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .input-campo:focus {
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.18);
+        }
+
+        /* Cabeçalho Principal */
+        .topo {
+            background: var(--cor-card);
+            padding: 14px 18px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topo-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topo-titulo {
+            margin: 0;
+            font-size: 18px;
+            color: var(--cor-primaria);
+        }
+
+        .topo-email {
+            font-size: 12px;
+            color: var(--cor-sec);
+            margin-top: 2px;
+        }
+
+        .topo-acoes {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 780px;
+            margin: 20px auto 40px auto;
+            padding: 0 15px;
+        }
+
+        /* Botões */
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.2s, background-color 0.2s;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primario { background: var(--cor-primaria); color: #ffffff; }
+        .btn-primario:hover:not(:disabled) { background: var(--cor-primaria-hover); }
+
+        .btn-sucesso { background: var(--cor-sucesso); color: #ffffff; }
+        .btn-sucesso:hover:not(:disabled) { background: #1b5e20; }
+
+        .btn-secundario { background: #e8eaed; color: #333333; }
+        .btn-secundario:hover:not(:disabled) { background: #dadce0; }
+
+        .btn-perigo { background: #ffebee; color: var(--cor-perigo); border: 1px solid #ffcdd2; }
+        .btn-perigo:hover:not(:disabled) { background: #ffcdd2; }
+
+        .btn-sm { padding: 7px 10px; font-size: 12.5px; }
+        .btn-bloco { width: 100%; }
+
+        /* Cartões */
+        .card {
+            background: var(--cor-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #eaeaea;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .card-nova-pasta {
+            padding: 18px;
+            border-left: 5px solid var(--cor-primaria);
+        }
+
+        .card-nova-pasta h2 {
+            margin: 0 0 10px 0;
+            font-size: 15.5px;
+            color: var(--cor-primaria);
+        }
+
+        .linha-nova-pasta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .linha-nova-pasta .input-campo {
+            flex: 1;
+            min-width: 210px;
+            margin-bottom: 0;
+        }
+
+        .ajuda-formatos {
+            font-size: 12px;
+            color: var(--cor-sec);
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        /* Barra de Status */
+        .status-barra {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border-left: 4px solid var(--cor-primaria);
+            background: #e8f0fe;
+            color: #174ea6;
+        }
+
+        .status-erro {
+            border-left-color: var(--cor-perigo);
+            background: #fce8e6;
+            color: #a50e0e;
+        }
+
+        .status-sucesso {
+            border-left-color: var(--cor-sucesso);
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        /* Card de Pasta */
+        .pasta-card {
+            border-left: 5px solid var(--cor-sucesso);
+        }
+
+        .pasta-topo {
+            padding: 16px 18px;
+            background: #fafafa;
+            border-bottom: 1px solid #eeeeee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pasta-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .pasta-nome {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1b5e20;
+            word-break: break-word;
+        }
+
+        .pasta-meta {
+            font-size: 12px;
+            color: var(--cor-sec);
+        }
+
+        .pasta-acoes {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pasta-corpo {
+            padding: 10px 18px 16px 18px;
+        }
+
+        .arquivo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e6e6e6;
+            flex-wrap: wrap;
+        }
+
+        .arquivo-item:last-child {
+            border-bottom: none;
+        }
+
+        .arquivo-dados {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .arquivo-nome {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--cor-texto);
+            word-break: break-word;
+        }
+
+        .arquivo-detalhe {
+            font-size: 12px;
+            color: var(--cor-sec);
+            margin-top: 2px;
+        }
+
+        .arquivo-acoes {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .vazio-aviso {
+            text-align: center;
+            padding: 22px 10px;
+            color: var(--cor-sec);
+            font-size: 13.5px;
+        }
+
+        .msg-login {
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            min-height: 18px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE LOGIN -->
+    <div id="telaLogin" class="login-wrapper">
+        <div class="login-box">
+            <h1>Central de Mídia</h1>
+            <p>Acesso restrito aos irmãos autorizados para envio e download de arquivos das reuniões.</p>
+            <form id="formLogin">
+                <input type="email" id="emailLogin" class="input-campo" placeholder="Seu e-mail" autocomplete="username" required>
+                <input type="password" id="senhaLogin" class="input-campo" placeholder="Sua senha" autocomplete="current-password" required>
+                <button type="submit" id="btnEntrar" class="btn btn-primario btn-bloco">Entrar</button>
+            </form>
+            <div id="loginMensagem" class="msg-login"></div>
+        </div>
+    </div>
+
+    <!-- PAINEL PRINCIPAL -->
+    <div id="painelMidia" class="hidden">
+        <header class="topo">
+            <div class="topo-inner">
+                <div>
+                    <h1 class="topo-titulo">Central de Mídia da Congregação</h1>
+                    <div id="usuarioLogadoEmail" class="topo-email"></div>
+                </div>
+                <div class="topo-acoes">
+                    <button type="button" id="btnAtualizar" class="btn btn-secundario btn-sm">Atualizar</button>
+                    <button type="button" id="btnSair" class="btn btn-perigo btn-sm">Sair</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div id="barraStatus" class="status-barra hidden"></div>
+
+            <!-- CRIAR NOVA PASTA -->
+            <section class="card card-nova-pasta">
+                <h2>Nova Pasta de Reunião</h2>
+                <form id="formNovaPasta" class="linha-nova-pasta">
+                    <input type="text" id="inputNomePasta" class="input-campo" placeholder="Ex: Reunião 05_12_26" maxlength="80" required>
+                    <button type="submit" id="btnCriarPasta" class="btn btn-primario">+ Criar Pasta</button>
+                </form>
+                <div class="ajuda-formatos">
+                    Espaço compartilhado da equipe. Formatos aceitos: .jwpub, .zip, .jpg, .jpeg, .png, .webp, .gif, .pdf, .mp3, .wav, .m4a e .mp4 (até 25 MB por arquivo).
+                </div>
+            </section>
+
+            <!-- LISTA DE PASTAS -->
+            <section id="listaPastas"></section>
+        </main>
+    </div>
+
+    <script type="module">
+        import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { auth } from "./js/firebase-config.js";
+        import { carregarPermissoes } from "./js/estado-global.js";
+
+        const API_URL = "https://script.google.com/macros/s/AKfycbyVZZ6QAzfKCSkmfHANtBPEteln8A5ZP1jbo8glOdiZKeqvBOU2S9AKW-40BrU_4pzxZw/exec";
+        const MAX_BYTES = 25 * 1024 * 1024;
+        const EXTENSOES_PERMITIDAS = new Set([
+            "jwpub", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "mp3", "wav", "m4a", "mp4"
+        ]);
+
+        let operacaoEmAndamento = false;
+        let pastasEmMemoria = [];
+
+        // Referências DOM
+        const telaLogin = document.getElementById("telaLogin");
+        const painelMidia = document.getElementById("painelMidia");
+        const formLogin = document.getElementById("formLogin");
+        const emailLogin = document.getElementById("emailLogin");
+        const senhaLogin = document.getElementById("senhaLogin");
+        const btnEntrar = document.getElementById("btnEntrar");
+        const loginMensagem = document.getElementById("loginMensagem");
+        const usuarioLogadoEmail = document.getElementById("usuarioLogadoEmail");
+        const barraStatus = document.getElementById("barraStatus");
+        const formNovaPasta = document.getElementById("formNovaPasta");
+        const inputNomePasta = document.getElementById("inputNomePasta");
+        const btnCriarPasta = document.getElementById("btnCriarPasta");
+        const btnAtualizar = document.getElementById("btnAtualizar");
+        const btnSair = document.getElementById("btnSair");
+        const listaPastas = document.getElementById("listaPastas");
+
+        // =========================================================================
+        // UTILITÁRIOS DE UI E CONVERSÃO
+        // =========================================================================
+
+        function mostrarStatus(texto, tipo = "info") {
+            barraStatus.textContent = texto;
+            barraStatus.className = "status-barra";
+            if (tipo === "erro") barraStatus.classList.add("status-erro");
+            if (tipo === "sucesso") barraStatus.classList.add("status-sucesso");
+            barraStatus.classList.remove("hidden");
+        }
+
+        function ocultarStatus() {
+            barraStatus.classList.add("hidden");
+            barraStatus.textContent = "";
+        }
+
+        function formatarTamanho(bytes) {
+            const n = Number(bytes) || 0;
+            if (n < 1024) return `${n} B`;
+            if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+            return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function formatarDataHora(timestamp) {
+            if (!timestamp) return "";
+            const d = new Date(timestamp);
+            return d.toLocaleString("pt-BR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        function obterExtensao(nomeArquivo) {
+            const partes = String(nomeArquivo || "").split(".");
+            return partes.length > 1 ? partes.pop().toLowerCase() : "";
+        }
+
+        function lerArquivoBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = String(reader.result || "");
+                    const idx = result.indexOf(",");
+                    if (idx === -1) return reject(new Error("Não foi possível ler o arquivo."));
+                    resolve(result.slice(idx + 1));
+                };
+                reader.onerror = () => reject(new Error("Erro ao ler arquivo do dispositivo."));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function base64ParaBlob(base64, mimeType) {
+            const byteChars = atob(base64);
+            const byteNumbers = new Array(byteChars.length);
+            for (let i = 0; i < byteChars.length; i++) {
+                byteNumbers[i] = byteChars.charCodeAt(i);
+            }
+            return new Blob([new Uint8Array(byteNumbers)], {
+                type: mimeType || "application/octet-stream"
+            });
+        }
+
+        // =========================================================================
+        // COMUNICAÇÃO SEGURA COM O GOOGLE APPS SCRIPT
+        // =========================================================================
+
+        async function chamarApi(action, dadosExtras = {}) {
+            const user = auth.currentUser;
+            if (!user) throw new Error("Sessão encerrada. Faça login novamente.");
+
+            const idToken = await user.getIdToken();
+            const payload = { action, idToken, ...dadosExtras };
+
+            // Usa text/plain para evitar preflight CORS bloqueado pelo Google Apps Script
+            const resposta = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                redirect: "follow",
+                body: JSON.stringify(payload)
+            });
+
+            if (!resposta.ok) {
+                throw new Error(`Falha de comunicação com o servidor (HTTP ${resposta.status}).`);
+            }
+
+            const json = await resposta.json();
+            if (!json.ok) {
+                throw new Error(json.error || "Erro desconhecido no servidor.");
+            }
+            return json;
+        }
+
+        // =========================================================================
+        // CARREGAMENTO E RENDERIZAÇÃO (DOM NATIVO — ZERO innerHTML)
+        // =========================================================================
+
+        async function carregarPastas(silencioso = false) {
+            try {
+                if (!silencioso) mostrarStatus("Carregando pastas e arquivos...");
+                btnAtualizar.disabled = true;
+
+                const res = await chamarApi("listAll");
+                pastasEmMemoria = Array.isArray(res.folders) ? res.folders : [];
+                renderizarPastas();
+
+                if (!silencioso) ocultarStatus();
+            } catch (err) {
+                console.error("Erro ao listar pastas:", err);
+                mostrarStatus(err.message || "Erro ao carregar pastas.", "erro");
+            } finally {
+                btnAtualizar.disabled = false;
+            }
+        }
+
+        function renderizarPastas() {
+            listaPastas.textContent = "";
+
+            if (pastasEmMemoria.length === 0) {
+                const cardVazio = document.createElement("div");
+                cardVazio.className = "card";
+                const aviso = document.createElement("div");
+                aviso.className = "vazio-aviso";
+                aviso.textContent = "Nenhuma pasta criada ainda. Crie a primeira pasta acima para enviar arquivos.";
+                cardVazio.appendChild(aviso);
+                listaPastas.appendChild(cardVazio);
+                return;
+            }
+
+            pastasEmMemoria.forEach((pasta) => {
+                const card = document.createElement("article");
+                card.className = "card pasta-card";
+
+                // Cabeçalho da pasta
+                const topo = document.createElement("div");
+                topo.className = "pasta-topo";
+
+                const info = document.createElement("div");
+                info.className = "pasta-info";
+
+                const titulo = document.createElement("div");
+                titulo.className = "pasta-nome";
+                titulo.textContent = `📁 ${pasta.name}`;
+
+                const qtd = pasta.files.length;
+                const meta = document.createElement("div");
+                meta.className = "pasta-meta";
+                meta.textContent = `${qtd} ${qtd === 1 ? "arquivo" : "arquivos"} • Criada em ${formatarDataHora(pasta.createdAt)}`;
+
+                info.appendChild(titulo);
+                info.appendChild(meta);
+
+                // Ações da pasta
+                const acoes = document.createElement("div");
+                acoes.className = "pasta-acoes";
+
+                // Input oculto sem "accept" para não ocultar .jwpub no Android/iOS (validação feita por lista branca no JS e no servidor)
+                const inputArq = document.createElement("input");
+                inputArq.type = "file";
+                inputArq.multiple = true;
+                inputArq.className = "hidden";
+                inputArq.addEventListener("change", async (e) => {
+                    const selecionados = Array.from(e.target.files || []);
+                    inputArq.value = "";
+                    if (selecionados.length > 0) {
+                        await enviarArquivosParaPasta(pasta, selecionados);
+                    }
+                });
+
+                const btnSubir = document.createElement("button");
+                btnSubir.type = "button";
+                btnSubir.className = "btn btn-sucesso btn-sm";
+                btnSubir.textContent = "⬆️ Enviar Arquivos";
+                btnSubir.addEventListener("click", () => {
+                    if (operacaoEmAndamento) return;
+                    inputArq.click();
+                });
+
+                const btnBaixarTudo = document.createElement("button");
+                btnBaixarTudo.type = "button";
+                btnBaixarTudo.className = "btn btn-primario btn-sm";
+                btnBaixarTudo.textContent = "📦 Baixar Pasta (.zip)";
+                btnBaixarTudo.disabled = qtd === 0;
+                btnBaixarTudo.addEventListener("click", () => baixarPastaCompleta(pasta));
+
+                const btnExcluirPasta = document.createElement("button");
+                btnExcluirPasta.type = "button";
+                btnExcluirPasta.className = "btn btn-perigo btn-sm";
+                btnExcluirPasta.textContent = "🗑️ Excluir Pasta";
+                btnExcluirPasta.addEventListener("click", () => excluirPasta(pasta));
+
+                acoes.appendChild(inputArq);
+                acoes.appendChild(btnSubir);
+                acoes.appendChild(btnBaixarTudo);
+                acoes.appendChild(btnExcluirPasta);
+
+                topo.appendChild(info);
+                topo.appendChild(acoes);
+                card.appendChild(topo);
+
+                // Corpo da pasta (arquivos)
+                const corpo = document.createElement("div");
+                corpo.className = "pasta-corpo";
+
+                if (qtd === 0) {
+                    const vazio = document.createElement("div");
+                    vazio.className = "vazio-aviso";
+                    vazio.textContent = "Pasta vazia. Toque em \"Enviar Arquivos\" para subir .jwpub, imagens ou PDFs.";
+                    corpo.appendChild(vazio);
+                } else {
+                    pasta.files.forEach((arq) => {
+                        const linha = document.createElement("div");
+                        linha.className = "arquivo-item";
+
+                        const dadosArq = document.createElement("div");
+                        dadosArq.className = "arquivo-dados";
+
+                        const nomeArq = document.createElement("div");
+                        nomeArq.className = "arquivo-nome";
+                        nomeArq.textContent = `📄 ${arq.name}`;
+
+                        const detalheArq = document.createElement("div");
+                        detalheArq.className = "arquivo-detalhe";
+                        detalheArq.textContent = `${formatarTamanho(arq.size)} • ${formatarDataHora(arq.updatedAt)}`;
+
+                        dadosArq.appendChild(nomeArq);
+                        dadosArq.appendChild(detalheArq);
+
+                        const acoesArq = document.createElement("div");
+                        acoesArq.className = "arquivo-acoes";
+
+                        const btnBaixar = document.createElement("button");
+                        btnBaixar.type = "button";
+                        btnBaixar.className = "btn btn-secundario btn-sm";
+                        btnBaixar.textContent = "⬇️ Baixar";
+                        btnBaixar.addEventListener("click", () => baixarArquivoIndividual(arq));
+
+                        const btnApagar = document.createElement("button");
+                        btnApagar.type = "button";
+                        btnApagar.className = "btn btn-perigo btn-sm";
+                        btnApagar.textContent = "🗑️";
+                        btnApagar.setAttribute("title", "Excluir arquivo");
+                        btnApagar.addEventListener("click", () => excluirArquivo(pasta, arq));
+
+                        acoesArq.appendChild(btnBaixar);
+                        acoesArq.appendChild(btnApagar);
+
+                        linha.appendChild(dadosArq);
+                        linha.appendChild(acoesArq);
+                        corpo.appendChild(linha);
+                    });
+                }
+
+                card.appendChild(corpo);
+                listaPastas.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // OPERAÇÕES: CRIAR, ENVIAR, BAIXAR E EXCLUIR
+        // =========================================================================
+
+        formNovaPasta.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (operacaoEmAndamento) return;
+
+            const nome = inputNomePasta.value.trim();
+            if (!nome) return;
+
+            try {
+                operacaoEmAndamento = true;
+                btnCriarPasta.disabled = true;
+                mostrarStatus(`Criando pasta "${nome}"...`);
+
+                await chamarApi("createFolder", { folderName: nome });
+                inputNomePasta.value = "";
+                await carregarPastas(true);
+                mostrarStatus(`Pasta "${nome}" criada com sucesso!`, "sucesso");
+            } catch (err) {
+                console.error("Erro ao criar pasta:", err);
+                mostrarStatus(err.message || "Erro ao criar pasta.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
+                btnCriarPasta.disabled = false;
+            }
+        });
+
+        async function enviarArquivosParaPasta(pasta, arquivos) {
+            if (operacaoEmAndamento) return;
+
+            // Validação prévia no front-end (espelhada no servidor)
+            for (const file of arquivos) {
+                const ext = obterExtensao(file.name);
+                if (!ext || !EXTENSOES_PERMITIDAS.has(ext)) {
+                    mostrarStatus(`Formato não permitido em "${file.name}".`, "erro");
+                    return;
+                }
+                if (file.size > MAX_BYTES) {
+                    mostrarStatus(`O arquivo "${file.name}" passa do limite de 25 MB.`, "erro");
+                    return;
+                }
+            }
+
+            try {
+                operacaoEmAndamento = true;
+                const total = arquivos.length;
+
+                for (let i = 0; i < total; i++) {
+                    const file = arquivos[i];
+                    mostrarStatus(`Enviando ${i + 1} de ${total}: ${file.name}...`);
+                    const base64Data = await lerArquivoBase64(file);
+
+                    await chamarApi("uploadFile", {
+                        folderId: pasta.id,
+                        fileName: file.name,
+                        mimeType: file.type || "application/octet-stream",
+                        base64Data
+                    });
+                }
+
+                await carregarPastas(true);
+                mostrarStatus(`${total} ${total === 1 ? "arquivo enviado" : "arquivos enviados"} para "${pasta.name}"!`, "sucesso");
+            } catch (err) {
+                console.error("Erro no upload:", err);
+                mostrarStatus(err.message || "Erro ao enviar arquivo.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
+            }
+        }
+
+        async function baixarArquivoIndividual(arq) {
+            if (operacaoEmAndamento) return;
+
+            try {
+                operacaoEmAndamento = true;
+                mostrarStatus(`Baixando "${arq.name}"...`);
+
+                const res = await chamarApi("downloadFile", { fileId: arq.id });
+                const blob = base64ParaBlob(res.base64, res.mimeType);
+                saveAs(blob, res.name);
+
+                mostrarStatus(`Download concluído: "${res.name}".`, "sucesso");
+            } catch (err) {
+                console.error("Erro no download:", err);
+                mostrarStatus(err.message || "Erro ao baixar arquivo.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
+            }
+        }
+
+        async function baixarPastaCompleta(pasta) {
+            if (operacaoEmAndamento || !pasta.files.length) return;
+
+            try {
+                operacaoEmAndamento = true;
+                const zip = new JSZip();
+                const total = pasta.files.length;
+
+                for (let i = 0; i < total; i++) {
+                    const arq = pasta.files[i];
+                    mostrarStatus(`Baixando arquivo ${i + 1} de ${total} para o pacote .zip (${arq.name})...`);
+                    const res = await chamarApi("downloadFile", { fileId: arq.id });
+                    zip.file(res.name, res.base64, { base64: true });
+                }
+
+                mostrarStatus("Compactando pasta em .zip...");
+                const zipBlob = await zip.generateAsync({ type: "blob" });
+                saveAs(zipBlob, `${pasta.name}.zip`);
+
+                mostrarStatus(`Pasta "${pasta.name}.zip" baixada com sucesso!`, "sucesso");
+            } catch (err) {
+                console.error("Erro ao baixar pasta:", err);
+                mostrarStatus(err.message || "Erro ao baixar pasta completa.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
+            }
+        }
+
+        async function excluirArquivo(pasta, arq) {
+            if (operacaoEmAndamento) return;
+            if (!confirm(`Excluir o arquivo "${arq.name}" da pasta "${pasta.name}"?`)) return;
+
+            try {
+                operacaoEmAndamento = true;
+                mostrarStatus(`Excluindo "${arq.name}"...`);
+
+                await chamarApi("deleteFile", { fileId: arq.id });
+                await carregarPastas(true);
+                mostrarStatus(`Arquivo "${arq.name}" excluído.`, "sucesso");
+            } catch (err) {
+                console.error("Erro ao excluir arquivo:", err);
+                mostrarStatus(err.message || "Erro ao excluir arquivo.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
+            }
+        }
+
+        async function excluirPasta(pasta) {
+            if (operacaoEmAndamento) return;
+            const aviso = `Tem certeza que deseja excluir a pasta inteira "${pasta.name}" e todos os seus ${pasta.files.length} arquivos?`;
+            if (!confirm(aviso)) return;
+
+            try {
+                operacaoEmAndamento = true;
+                mostrarStatus(`Excluindo pasta "${pasta.name}"...`);
+
+                await chamarApi("deleteFolder", { folderId: pasta.id });
+                await carregarPastas(true);
+                mostrarStatus(`Pasta "${pasta.name}" excluída.`, "sucesso");
+            } catch (err) {
+                console.error("Erro ao excluir pasta:", err);
+                mostrarStatus(err.message || "Erro ao excluir pasta.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
+            }
+        }
+
+        // =========================================================================
+        // AUTENTICAÇÃO E RBAC
+        // =========================================================================
+
+        formLogin.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            loginMensagem.textContent = "Entrando...";
+            loginMensagem.style.color = "#333333";
+            btnEntrar.disabled = true;
+
+            try {
+                await signInWithEmailAndPassword(auth, emailLogin.value.trim(), senhaLogin.value);
+            } catch (err) {
+                console.error("Erro no login:", err);
+                loginMensagem.textContent = "E-mail ou senha inválidos.";
+                loginMensagem.style.color = "#c62828";
+                btnEntrar.disabled = false;
+            }
+        });
+
+        btnSair.addEventListener("click", () => signOut(auth));
+        btnAtualizar.addEventListener("click", () => {
+            if (!operacaoEmAndamento) carregarPastas(false);
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                pastasEmMemoria = [];
+                listaPastas.textContent = "";
+                ocultarStatus();
+                painelMidia.classList.add("hidden");
+                telaLogin.classList.remove("hidden");
+                btnEntrar.disabled = false;
+                return;
+            }
+
+            try {
+                const perms = await carregarPermissoes(user.email);
+                const autorizado = perms && (perms.is_super_admin === true || perms.acesso_midia === true);
+
+                if (!autorizado) {
+                    loginMensagem.textContent = "Sua conta não possui permissão para acessar a Central de Mídia.";
+                    loginMensagem.style.color = "#c62828";
+                    await signOut(auth);
+                    return;
+                }
+
+                loginMensagem.textContent = "";
+                usuarioLogadoEmail.textContent = `Conectado como: ${user.email}`;
+                telaLogin.classList.add("hidden");
+                painelMidia.classList.remove("hidden");
+
+                await carregarPastas(false);
+            } catch (err) {
+                console.error("Erro ao verificar permissões:", err);
+                loginMensagem.textContent = "Erro ao validar acesso. Tente novamente.";
+                loginMensagem.style.color = "#c62828";
+                await signOut(auth);
+            }
+        });
+    </script>
+</body>
+</html>
