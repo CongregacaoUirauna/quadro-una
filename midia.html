@@ -365,7 +365,7 @@
                     <button type="submit" id="btnCriarPasta" class="btn btn-primario">+ Criar Pasta</button>
                 </form>
                 <div class="ajuda-formatos">
-                    Espaço compartilhado da equipe. Formatos aceitos: .jwpub, .zip, .jpg, .jpeg, .png, .webp, .gif, .pdf, .mp3, .wav, .m4a e .mp4 (até 25 MB por arquivo).
+                    Espaço compartilhado da equipe. Formatos aceitos: .jwpub, .jwlplaylist, .zip, .jpg, .jpeg, .png, .webp, .gif, .pdf, .mp3, .wav, .m4a e .mp4 (até 25 MB por arquivo).
                 </div>
             </section>
 
@@ -382,7 +382,7 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbyVZZ6QAzfKCSkmfHANtBPEteln8A5ZP1jbo8glOdiZKeqvBOU2S9AKW-40BrU_4pzxZw/exec";
         const MAX_BYTES = 25 * 1024 * 1024;
         const EXTENSOES_PERMITIDAS = new Set([
-            "jwpub", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "mp3", "wav", "m4a", "mp4"
+            "jwpub", "jwlplaylist", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "mp3", "wav", "m4a", "mp4"
         ]);
 
         let operacaoEmAndamento = false;
