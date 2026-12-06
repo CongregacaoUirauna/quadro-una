@@ -321,6 +321,57 @@
             min-height: 18px;
             text-align: center;
         }
+
+        .card-envio-rapido {
+            padding: 18px;
+            border-left: 5px solid var(--cor-sucesso);
+        }
+
+        .card-envio-rapido h2 {
+            margin: 0 0 8px 0;
+            font-size: 15.5px;
+            color: var(--cor-sucesso);
+        }
+
+        .card-avulsos {
+            border-left: 5px solid #ef6c00;
+        }
+
+        .avulsos-topo {
+            padding: 16px 18px;
+            background: #fff8f1;
+            border-bottom: 1px solid #ffe0b2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .avulsos-titulo {
+            font-size: 16px;
+            font-weight: 700;
+            color: #e65100;
+        }
+
+        .grupo-data-cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #f5f7fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin: 14px 0 6px 0;
+            border: 1px solid #e6e9ef;
+        }
+
+        .grupo-data-titulo {
+            font-size: 13px;
+            font-weight: 700;
+            color: #37474f;
+        }
     </style>
 </head>
 <body>
@@ -357,17 +408,29 @@
         <main class="container">
             <div id="barraStatus" class="status-barra hidden"></div>
 
+            <!-- ENVIO RÁPIDO SEM PASTA -->
+            <section class="card card-envio-rapido">
+                <h2>Envio Rápido (Sem Pasta)</h2>
+                <div class="linha-nova-pasta">
+                    <input type="file" id="inputUploadRapido" multiple class="hidden">
+                    <button type="button" id="btnUploadRapido" class="btn btn-sucesso btn-bloco">⬆️ Enviar Arquivos Agora (Organizados por Data)</button>
+                </div>
+                <div class="ajuda-formatos">
+                    Envie direto do celular sem precisar criar pasta. Os arquivos são organizados automaticamente por data de envio (formatos aceitos: .jwpub, .jwlplaylist, .zip, imagens, .pdf, áudios e .mp4 até 25 MB).
+                </div>
+            </section>
+
             <!-- CRIAR NOVA PASTA -->
             <section class="card card-nova-pasta">
-                <h2>Nova Pasta de Reunião</h2>
+                <h2>Nova Pasta de Reunião (Opcional)</h2>
                 <form id="formNovaPasta" class="linha-nova-pasta">
                     <input type="text" id="inputNomePasta" class="input-campo" placeholder="Ex: Reunião 05_12_26" maxlength="80" required>
                     <button type="submit" id="btnCriarPasta" class="btn btn-primario">+ Criar Pasta</button>
                 </form>
-                <div class="ajuda-formatos">
-                    Espaço compartilhado da equipe. Formatos aceitos: .jwpub, .jwlplaylist, .zip, .jpg, .jpeg, .png, .webp, .gif, .pdf, .mp3, .wav, .m4a e .mp4 (até 25 MB por arquivo).
-                </div>
             </section>
+
+            <!-- ARQUIVOS SEM PASTA (ORGANIZADOS POR DATA) -->
+            <section id="areaArquivosSoltos"></section>
 
             <!-- LISTA DE PASTAS -->
             <section id="listaPastas"></section>
@@ -379,7 +442,7 @@
         import { auth } from "./js/firebase-config.js";
         import { carregarPermissoes } from "./js/estado-global.js";
 
-        const API_URL = "https://script.google.com/macros/s/AKfycbzyE4fBy0lUiGlt1m7WMul4Qq7Tssijgr_hXUf0QsivkHArx_BjF7PgITW9Skx3QQDXMQ/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbxavPaWZNnrjuwFYvEQSa_L3Ml61DbvYs_OOZpM3GMizrJJOZFbGF4TsFu15MuuZWMfHw/exec";
         const MAX_BYTES = 25 * 1024 * 1024;
         const EXTENSOES_PERMITIDAS = new Set([
             "jwpub", "jwlplaylist", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "mp3", "wav", "m4a", "mp4"
@@ -387,6 +450,7 @@
 
         let operacaoEmAndamento = false;
         let pastasEmMemoria = [];
+        let arquivosSoltosEmMemoria = [];
 
         // Referências DOM
         const telaLogin = document.getElementById("telaLogin");
@@ -398,6 +462,9 @@
         const loginMensagem = document.getElementById("loginMensagem");
         const usuarioLogadoEmail = document.getElementById("usuarioLogadoEmail");
         const barraStatus = document.getElementById("barraStatus");
+        const inputUploadRapido = document.getElementById("inputUploadRapido");
+        const btnUploadRapido = document.getElementById("btnUploadRapido");
+        const areaArquivosSoltos = document.getElementById("areaArquivosSoltos");
         const formNovaPasta = document.getElementById("formNovaPasta");
         const inputNomePasta = document.getElementById("inputNomePasta");
         const btnCriarPasta = document.getElementById("btnCriarPasta");
@@ -505,6 +572,17 @@
         // CARREGAMENTO E RENDERIZAÇÃO (DOM NATIVO — ZERO innerHTML)
         // =========================================================================
 
+        function obterInfoDataLocal(timestamp) {
+            const d = new Date(timestamp || Date.now());
+            const ano = d.getFullYear();
+            const mes = String(d.getMonth() + 1).padStart(2, "0");
+            const dia = String(d.getDate()).padStart(2, "0");
+            return {
+                chave: `${ano}-${mes}-${dia}`,
+                rotulo: `${dia}/${mes}/${ano}`
+            };
+        }
+
         async function carregarPastas(silencioso = false) {
             try {
                 if (!silencioso) mostrarStatus("Carregando pastas e arquivos...");
@@ -512,6 +590,8 @@
 
                 const res = await chamarApi("listAll");
                 pastasEmMemoria = Array.isArray(res.folders) ? res.folders : [];
+                arquivosSoltosEmMemoria = Array.isArray(res.rootFiles) ? res.rootFiles : [];
+                renderizarArquivosSoltos();
                 renderizarPastas();
 
                 if (!silencioso) ocultarStatus();
@@ -520,6 +600,144 @@
                 mostrarStatus(err.message || "Erro ao carregar pastas.", "erro");
             } finally {
                 btnAtualizar.disabled = false;
+            }
+        }
+
+        function renderizarArquivosSoltos() {
+            areaArquivosSoltos.textContent = "";
+            if (arquivosSoltosEmMemoria.length === 0) return;
+
+            const gruposPorData = {};
+            arquivosSoltosEmMemoria.forEach((arq) => {
+                const infoData = obterInfoDataLocal(arq.updatedAt || arq.createdAt);
+                if (!gruposPorData[infoData.chave]) {
+                    gruposPorData[infoData.chave] = {
+                        chave: infoData.chave,
+                        rotulo: infoData.rotulo,
+                        itens: []
+                    };
+                }
+                gruposPorData[infoData.chave].itens.push(arq);
+            });
+
+            const chavesOrdenadas = Object.keys(gruposPorData).sort((a, b) => b.localeCompare(a));
+
+            const card = document.createElement("article");
+            card.className = "card card-avulsos";
+
+            const topo = document.createElement("div");
+            topo.className = "avulsos-topo";
+
+            const titulo = document.createElement("div");
+            titulo.className = "avulsos-titulo";
+            titulo.textContent = "📂 Arquivos Sem Pasta (Por Data)";
+
+            const meta = document.createElement("div");
+            meta.className = "pasta-meta";
+            const total = arquivosSoltosEmMemoria.length;
+            meta.textContent = `${total} ${total === 1 ? "arquivo" : "arquivos"}`;
+
+            topo.appendChild(titulo);
+            topo.appendChild(meta);
+            card.appendChild(topo);
+
+            const corpo = document.createElement("div");
+            corpo.className = "pasta-corpo";
+
+            chavesOrdenadas.forEach((chave) => {
+                const grupo = gruposPorData[chave];
+                grupo.itens.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+                const cabGrupo = document.createElement("div");
+                cabGrupo.className = "grupo-data-cabecalho";
+
+                const tituloData = document.createElement("div");
+                tituloData.className = "grupo-data-titulo";
+                const qtdDia = grupo.itens.length;
+                tituloData.textContent = `📅 ${grupo.rotulo} (${qtdDia} ${qtdDia === 1 ? "arquivo" : "arquivos"})`;
+
+                const btnZipDia = document.createElement("button");
+                btnZipDia.type = "button";
+                btnZipDia.className = "btn btn-primario btn-sm";
+                btnZipDia.textContent = "📦 Baixar Dia (.zip)";
+                btnZipDia.addEventListener("click", () => baixarArquivosDoDia(grupo));
+
+                cabGrupo.appendChild(tituloData);
+                cabGrupo.appendChild(btnZipDia);
+                corpo.appendChild(cabGrupo);
+
+                grupo.itens.forEach((arq) => {
+                    const linha = document.createElement("div");
+                    linha.className = "arquivo-item";
+
+                    const dadosArq = document.createElement("div");
+                    dadosArq.className = "arquivo-dados";
+
+                    const nomeArq = document.createElement("div");
+                    nomeArq.className = "arquivo-nome";
+                    nomeArq.textContent = `📄 ${arq.name}`;
+
+                    const detalheArq = document.createElement("div");
+                    detalheArq.className = "arquivo-detalhe";
+                    detalheArq.textContent = `${formatarTamanho(arq.size)} • ${formatarDataHora(arq.updatedAt)}`;
+
+                    dadosArq.appendChild(nomeArq);
+                    dadosArq.appendChild(detalheArq);
+
+                    const acoesArq = document.createElement("div");
+                    acoesArq.className = "arquivo-acoes";
+
+                    const btnBaixar = document.createElement("button");
+                    btnBaixar.type = "button";
+                    btnBaixar.className = "btn btn-secundario btn-sm";
+                    btnBaixar.textContent = "⬇️ Baixar";
+                    btnBaixar.addEventListener("click", () => baixarArquivoIndividual(arq));
+
+                    const btnApagar = document.createElement("button");
+                    btnApagar.type = "button";
+                    btnApagar.className = "btn btn-perigo btn-sm";
+                    btnApagar.textContent = "🗑️";
+                    btnApagar.setAttribute("title", "Excluir arquivo");
+                    btnApagar.addEventListener("click", () => excluirArquivo({ name: "Arquivos Sem Pasta" }, arq));
+
+                    acoesArq.appendChild(btnBaixar);
+                    acoesArq.appendChild(btnApagar);
+
+                    linha.appendChild(dadosArq);
+                    linha.appendChild(acoesArq);
+                    corpo.appendChild(linha);
+                });
+            });
+
+            card.appendChild(corpo);
+            areaArquivosSoltos.appendChild(card);
+        }
+
+        async function baixarArquivosDoDia(grupo) {
+            if (operacaoEmAndamento || !grupo.itens.length) return;
+
+            try {
+                operacaoEmAndamento = true;
+                const zip = new JSZip();
+                const total = grupo.itens.length;
+
+                for (let i = 0; i < total; i++) {
+                    const arq = grupo.itens[i];
+                    mostrarStatus(`Baixando arquivo ${i + 1} de ${total} de ${grupo.rotulo} (${arq.name})...`);
+                    const res = await chamarApi("downloadFile", { fileId: arq.id });
+                    zip.file(res.name, res.base64, { base64: true });
+                }
+
+                mostrarStatus("Compactando arquivos do dia em .zip...");
+                const zipBlob = await zip.generateAsync({ type: "blob" });
+                saveAs(zipBlob, `Arquivos_${grupo.chave}.zip`);
+
+                mostrarStatus(`Pacote "Arquivos_${grupo.chave}.zip" baixado com sucesso!`, "sucesso");
+            } catch (err) {
+                console.error("Erro ao baixar arquivos do dia:", err);
+                mostrarStatus(err.message || "Erro ao baixar arquivos do dia.", "erro");
+            } finally {
+                operacaoEmAndamento = false;
             }
         }
 
@@ -669,6 +887,19 @@
         // =========================================================================
         // OPERAÇÕES: CRIAR, ENVIAR, BAIXAR E EXCLUIR
         // =========================================================================
+
+        btnUploadRapido.addEventListener("click", () => {
+            if (operacaoEmAndamento) return;
+            inputUploadRapido.click();
+        });
+
+        inputUploadRapido.addEventListener("change", async (e) => {
+            const selecionados = Array.from(e.target.files || []);
+            inputUploadRapido.value = "";
+            if (selecionados.length > 0) {
+                await enviarArquivosParaPasta({ id: "__ROOT__", name: "Arquivos Sem Pasta" }, selecionados);
+            }
+        });
 
         formNovaPasta.addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -853,6 +1084,8 @@
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 pastasEmMemoria = [];
+                arquivosSoltosEmMemoria = [];
+                areaArquivosSoltos.textContent = "";
                 listaPastas.textContent = "";
                 ocultarStatus();
                 painelMidia.classList.add("hidden");
