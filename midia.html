@@ -372,6 +372,27 @@
             font-weight: 700;
             color: #37474f;
         }
+
+        .card-pesados {
+            padding: 18px;
+            border-left: 5px solid #5e35b1;
+        }
+
+        .card-pesados h2 {
+            margin: 0 0 8px 0;
+            font-size: 15.5px;
+            color: #5e35b1;
+        }
+
+        .btn-pesados {
+            background: #5e35b1;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .btn-pesados:hover {
+            background: #4527a0;
+        }
     </style>
 </head>
 <body>
@@ -420,6 +441,17 @@
                 </div>
             </section>
 
+            <!-- ARQUIVOS PESADOS (ACIMA DE 25 MB — GOOGLE DRIVE) -->
+            <section id="cardArquivosPesados" class="card card-pesados hidden">
+                <h2>Arquivos Pesados — Vídeos e Playlists acima de 25 MB (até 1 GB+)</h2>
+                <a id="linkPastaPesados" class="btn btn-pesados btn-bloco" target="_blank" rel="noopener noreferrer">
+                    🚀 Abrir Pasta de Arquivos Pesados (Google Drive)
+                </a>
+                <div class="ajuda-formatos">
+                    Para playlists .jwlplaylist grandes ou vídeos da reunião. Abre a pasta restrita da equipe direto no Google Drive, com envio estável e download rápido no PC.
+                </div>
+            </section>
+
             <!-- CRIAR NOVA PASTA -->
             <section class="card card-nova-pasta">
                 <h2>Nova Pasta de Reunião (Opcional)</h2>
@@ -442,7 +474,7 @@
         import { auth } from "./js/firebase-config.js";
         import { carregarPermissoes } from "./js/estado-global.js";
 
-        const API_URL = "https://script.google.com/macros/s/AKfycbxavPaWZNnrjuwFYvEQSa_L3Ml61DbvYs_OOZpM3GMizrJJOZFbGF4TsFu15MuuZWMfHw/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwdXFIa8TBDSsocHYH35di5X1fXgXegMLRq7smqdIjOnnwZNXzBjtKSMReyeT9TNhvdug/exec";
         const MAX_BYTES = 25 * 1024 * 1024;
         const EXTENSOES_PERMITIDAS = new Set([
             "jwpub", "jwlplaylist", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "mp3", "wav", "m4a", "mp4"
@@ -464,6 +496,8 @@
         const barraStatus = document.getElementById("barraStatus");
         const inputUploadRapido = document.getElementById("inputUploadRapido");
         const btnUploadRapido = document.getElementById("btnUploadRapido");
+        const cardArquivosPesados = document.getElementById("cardArquivosPesados");
+        const linkPastaPesados = document.getElementById("linkPastaPesados");
         const areaArquivosSoltos = document.getElementById("areaArquivosSoltos");
         const formNovaPasta = document.getElementById("formNovaPasta");
         const inputNomePasta = document.getElementById("inputNomePasta");
@@ -591,6 +625,7 @@
                 const res = await chamarApi("listAll");
                 pastasEmMemoria = Array.isArray(res.folders) ? res.folders : [];
                 arquivosSoltosEmMemoria = Array.isArray(res.rootFiles) ? res.rootFiles : [];
+                atualizarAtalhoPesados(res.heavyFolderUrl);
                 renderizarArquivosSoltos();
                 renderizarPastas();
 
@@ -603,6 +638,17 @@
             }
         }
 
+        function atualizarAtalhoPesados(url) {
+            const urlSegura = typeof url === "string" ? url.trim() : "";
+            if (urlSegura.startsWith("https://drive.google.com/")) {
+                linkPastaPesados.setAttribute("href", urlSegura);
+                cardArquivosPesados.classList.remove("hidden");
+            } else {
+                linkPastaPesados.removeAttribute("href");
+                cardArquivosPesados.classList.add("hidden");
+            }
+        }
+        
         function renderizarArquivosSoltos() {
             areaArquivosSoltos.textContent = "";
             if (arquivosSoltosEmMemoria.length === 0) return;
@@ -937,7 +983,7 @@
                     return;
                 }
                 if (file.size > MAX_BYTES) {
-                    mostrarStatus(`O arquivo "${file.name}" passa do limite de 25 MB.`, "erro");
+                    mostrarStatus(`"${file.name}" passa de 25 MB. Use o botão roxo "Abrir Pasta de Arquivos Pesados (Google Drive)" acima.`, "erro");
                     return;
                 }
             }
@@ -1085,6 +1131,8 @@
             if (!user) {
                 pastasEmMemoria = [];
                 arquivosSoltosEmMemoria = [];
+                linkPastaPesados.removeAttribute("href");
+                cardArquivosPesados.classList.add("hidden");
                 areaArquivosSoltos.textContent = "";
                 listaPastas.textContent = "";
                 ocultarStatus();
