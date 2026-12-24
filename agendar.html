@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agendamento de Discurso Público</title>
+
+    <link rel="icon" type="image/png" href="https://i.ibb.co/wrgk8F6b/Design-sem-nome.png">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/wrgk8F6b/Design-sem-nome.png">
+
+    <style>
+        :root {
+            --cor-fundo: #f0f2f5;
+            --cor-card: #ffffff;
+            --cor-texto: #2c3e50;
+            --cor-sec: #5f6368;
+            --cor-primaria: #1a73e8;
+            --cor-primaria-hover: #1557b0;
+            --cor-sucesso: #2e7d32;
+            --cor-sucesso-hover: #1b5e20;
+            --cor-perigo: #c62828;
+            --cor-borda: #dadce0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            line-height: 1.45;
+        }
+
+        .hidden { display: none !important; }
+
+        .topo {
+            background: var(--cor-primaria);
+            color: #ffffff;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .topo h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .topo-sub {
+            margin: 6px 0 0 0;
+            font-size: 13.5px;
+            opacity: 0.92;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 22px auto 48px auto;
+            padding: 0 14px;
+        }
+
+        .card {
+            background: var(--cor-card);
+            border-radius: 12px;
+            border: 1px solid #e6e8ec;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .estado-central {
+            text-align: center;
+            padding: 36px 20px;
+        }
+
+        .estado-icone {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .estado-titulo {
+            margin: 0 0 8px 0;
+            font-size: 19px;
+            color: var(--cor-texto);
+        }
+
+        .estado-texto {
+            margin: 0;
+            font-size: 14px;
+            color: var(--cor-sec);
+        }
+
+        .secao-titulo {
+            margin: 0 0 14px 0;
+            font-size: 16px;
+            color: var(--cor-primaria);
+            border-bottom: 1px solid #eef0f4;
+            padding-bottom: 8px;
+        }
+
+        .campo-grupo {
+            margin-bottom: 16px;
+        }
+
+        .campo-grupo:last-child {
+            margin-bottom: 0;
+        }
+
+        .campo-label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--cor-texto);
+        }
+
+        .campo-opcional {
+            font-weight: 400;
+            color: var(--cor-sec);
+            font-size: 12px;
+        }
+
+        .input-campo,
+        .select-campo {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--cor-borda);
+            border-radius: 8px;
+            font-size: 15px;
+            background: #ffffff;
+            color: var(--cor-texto);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .input-campo:focus,
+        .select-campo:focus {
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.16);
+        }
+
+        .select-campo:disabled {
+            background: #f5f6f8;
+            color: #888888;
+            cursor: not-allowed;
+        }
+
+        .campo-busca {
+            margin-bottom: 8px;
+            background: #fafbfc;
+            font-size: 14px;
+            padding: 9px 12px;
+        }
+
+        .campo-ajuda {
+            margin-top: 5px;
+            font-size: 12.5px;
+            color: var(--cor-sec);
+        }
+
+        .badge-info {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #174ea6;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .caixa-local {
+            background: #f8fafc;
+            border-left: 4px solid var(--cor-primaria);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            margin-bottom: 18px;
+        }
+
+        .caixa-local-linha {
+            margin: 4px 0;
+        }
+
+        .link-mapa {
+            display: inline-block;
+            margin-top: 6px;
+            color: var(--cor-primaria);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .link-mapa:hover {
+            text-decoration: underline;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.2s, opacity 0.2s;
+            font-family: inherit;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-bloco { width: 100%; }
+
+        .btn-primario {
+            background: var(--cor-primaria);
+            color: #ffffff;
+        }
+
+        .btn-primario:hover:not(:disabled) {
+            background: var(--cor-primaria-hover);
+        }
+
+        .btn-sucesso {
+            background: var(--cor-sucesso);
+            color: #ffffff;
+        }
+
+        .btn-sucesso:hover:not(:disabled) {
+            background: var(--cor-sucesso-hover);
+        }
+
+        .btn-secundario {
+            background: #e8eaed;
+            color: var(--cor-texto);
+        }
+
+        .btn-secundario:hover:not(:disabled) {
+            background: #dadce0;
+        }
+
+        .btn-remover-arq {
+            background: #ffebee;
+            color: var(--cor-perigo);
+            border: 1px solid #ffcdd2;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .lista-arquivos {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .arquivo-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e0e3e7;
+            border-radius: 8px;
+            font-size: 13.5px;
+        }
+
+        .arquivo-chip-nome {
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        .status-barra {
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border-left: 4px solid var(--cor-primaria);
+            background: #e8f0fe;
+            color: #174ea6;
+        }
+
+        .status-erro {
+            border-left-color: var(--cor-perigo);
+            background: #fce8e6;
+            color: #a50e0e;
+        }
+
+        .status-sucesso {
+            border-left-color: var(--cor-sucesso);
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        .resumo-lista {
+            text-align: left;
+            background: #f8f9fa;
+            border: 1px solid #e0e3e7;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 18px 0;
+        }
+
+        .resumo-linha {
+            padding: 6px 0;
+            border-bottom: 1px dashed #e0e3e7;
+            font-size: 14px;
+        }
+
+        .resumo-linha:last-child {
+            border-bottom: none;
+        }
+
+        .resumo-rotulo {
+            font-weight: 700;
+            color: var(--cor-texto);
+        }
+
+        .aviso-parcial {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            color: #8d6e00;
+            font-size: 13.5px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topo">
+        <h1 id="tituloCongregacao">Agendamento de Discurso Público</h1>
+        <p id="subtituloConvite" class="topo-sub">Escolha a data, o tema e o cântico do seu discurso</p>
+    </header>
+
+    <main class="container">
+        <!-- CARREGANDO -->
+        <section id="telaCarregando" class="card estado-central">
+            <div class="estado-icone">⏳</div>
+            <h2 class="estado-titulo">Validando seu convite...</h2>
+            <p class="estado-texto">Buscando datas disponíveis e temas liberados na congregação.</p>
+        </section>
+
+        <!-- ERRO / CONVITE INVÁLIDO -->
+        <section id="telaErro" class="card estado-central hidden">
+            <div class="estado-icone">🔒</div>
+            <h2 id="erroTitulo" class="estado-titulo">Convite indisponível</h2>
+            <p id="erroMensagem" class="estado-texto"></p>
+        </section>
+
+        <!-- FORMULÁRIO PRINCIPAL -->
+        <section id="telaFormulario" class="hidden">
+            <div id="barraStatus" class="status-barra hidden"></div>
+
+            <!-- INFORMAÇÕES DO SALÃO (EXIBIDAS SE CONFIGURADAS) -->
+            <div id="blocoLocalForm" class="caixa-local hidden"></div>
+
+            <form id="formAgendamento" novalidate>
+                <!-- BLOCO 1: DATA E TEMA -->
+                <div class="card">
+                    <h2 class="secao-titulo">1. Escolha a Data e o Tema</h2>
+
+                    <div class="campo-grupo">
+                        <label for="selectData" class="campo-label">Data disponível da reunião</label>
+                        <select id="selectData" class="select-campo" required>
+                            <option value="">Selecione uma data...</option>
+                        </select>
+                        <div id="infoDatas" class="campo-ajuda"></div>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="selectTema" class="campo-label">Tema do discurso</label>
+                        <input type="search" id="buscaTema" class="input-campo campo-busca" placeholder="🔎 Filtrar tema por número ou palavra..." disabled>
+                        <select id="selectTema" class="select-campo" disabled required>
+                            <option value="">Escolha primeiro uma data acima...</option>
+                        </select>
+                        <input type="text" id="inputTemaLivre" class="input-campo hidden" placeholder="Digite o número e o título do tema" maxlength="220">
+                        <div id="infoTemas" class="campo-ajuda">Os temas já proferidos no período de 1 ano são ocultados automaticamente.</div>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="selectCantico" class="campo-label">
+                            Cântico inicial <span class="campo-opcional">(opcional)</span>
+                        </label>
+                        <input type="search" id="buscaCantico" class="input-campo campo-busca" placeholder="🔎 Filtrar cântico por número ou nome...">
+                        <select id="selectCantico" class="select-campo">
+                            <option value="">Ainda vou definir depois</option>
+                        </select>
+                        <input type="text" id="inputCanticoOutro" class="input-campo hidden" style="margin-top: 8px;" placeholder="Informe o número/nome do cântico (Ex: 54)" maxlength="120">
+                    </div>
+                </div>
+
+                <!-- BLOCO 2: DADOS DO ORADOR E LEMBRETES -->
+                <div class="card">
+                    <h2 class="secao-titulo">2. Seus Dados e Lembretes por E-mail</h2>
+
+                    <div class="campo-grupo">
+                        <label for="inputOrador" class="campo-label">Nome do orador</label>
+                        <input type="text" id="inputOrador" class="input-campo" placeholder="Seu nome completo" maxlength="100" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="inputCongregacao" class="campo-label">Sua congregação</label>
+                        <input type="text" id="inputCongregacao" class="input-campo" placeholder="Nome da sua congregação" maxlength="100" required>
+                    </div>
+
+                    <div class="campo-grupo">
+                        <label for="inputEmail" class="campo-label">
+                            Seu e-mail para lembretes automáticos <span class="campo-opcional">(opcional)</span>
+                        </label>
+                        <input type="email" id="inputEmail" class="input-campo" placeholder="exemplo@email.com" maxlength="120">
+                        <div class="campo-ajuda">
+                            Seu e-mail fica protegido em registro privado e não aparece no quadro público. Se preencher, você receberá confirmação e lembretes automáticos 30 dias, 15 dias e 2 dias antes do discurso.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOCO 3: PLAYLIST / MÍDIA OPCIONAL -->
+                <div class="card">
+                    <h2 class="secao-titulo">3. Enviar Playlist ou Imagens <span class="campo-opcional">(opcional)</span></h2>
+
+                    <div class="campo-grupo">
+                        <input type="file" id="inputArquivos" multiple class="hidden">
+                        <button type="button" id="btnSelecionarArquivos" class="btn btn-secundario btn-bloco">
+                            📎 Anexar .jwlplaylist ou imagens (opcional)
+                        </button>
+                        <div class="campo-ajuda">
+                            Formatos aceitos: .jwlplaylist, .jwpub, .zip, imagens (.jpg, .png, .webp), .pdf, áudios e .mp4 — até 5 arquivos (máx. 25 MB por arquivo). Se sua playlist tiver vídeos acima de 25 MB, você pode concluir o agendamento agora e combinar o envio da mídia depois com o irmão responsável.
+                        </div>
+                        <div id="listaArquivosSelecionados" class="lista-arquivos"></div>
+                    </div>
+                </div>
+
+                <button type="submit" id="btnEnviarAgendamento" class="btn btn-sucesso btn-bloco">
+                    ✅ Confirmar Escolha do Discurso
+                </button>
+            </form>
+        </section>
+
+        <!-- TELA DE CONFIRMAÇÃO -->
+        <section id="telaSucesso" class="card estado-central hidden">
+            <div class="estado-icone">✅</div>
+            <h2 class="estado-titulo">Escolha enviada com sucesso!</h2>
+            <p class="estado-texto">
+                Os irmãos responsáveis pelos discursos já foram notificados por e-mail para confirmar a data na agenda oficial.
+            </p>
+            <div id="resumoConfirmacao" class="resumo-lista"></div>
+            <div id="avisoUploadParcial" class="aviso-parcial hidden"></div>
+            <div id="blocoLocalSucesso" class="caixa-local hidden" style="text-align: left; margin-top: 14px;"></div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { collection, doc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { db } from "./js/firebase-config.js";
+
+        const API_URL = "https://script.google.com/macros/s/AKfycbwDPBr3pZ-XwSTjC8dV366JgP8MQrQfkb6A_dQkIQRGCgTtHkT2-CFH0Jz9nRIiYcDUOA/exec";
+        const UM_ANO_EM_MS = 31536000000;
+        const MAX_BYTES_ARQUIVO = 25 * 1024 * 1024;
+        const MAX_ARQUIVOS = 5;
+        const EXTENSOES_PERMITIDAS = new Set([
+            "jwpub", "jwlplaylist", "zip", "jpg", "jpeg", "png", "webp", "gif", "pdf", "mp3", "wav", "m4a", "mp4"
+        ]);
+        const DIAS_SEMANA_PT = [
+            "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"
+        ];
+
+        // Estado da página
+        let codigoConviteAtual = "";
+        let configLocal = {};
+        let discursosExistentes = [];
+        let temasCatalogo = [];
+        let canticosCatalogo = [];
+        let temasLiberadosParaData = [];
+        let datasPendentesSet = new Set();
+        let arquivosSelecionados = [];
+        let enviando = false;
+
+        // Referências DOM
+        const tituloCongregacao = document.getElementById("tituloCongregacao");
+        const subtituloConvite = document.getElementById("subtituloConvite");
+        const telaCarregando = document.getElementById("telaCarregando");
+        const telaErro = document.getElementById("telaErro");
+        const erroTitulo = document.getElementById("erroTitulo");
+        const erroMensagem = document.getElementById("erroMensagem");
+        const telaFormulario = document.getElementById("telaFormulario");
+        const telaSucesso = document.getElementById("telaSucesso");
+        const barraStatus = document.getElementById("barraStatus");
+        const blocoLocalForm = document.getElementById("blocoLocalForm");
+        const blocoLocalSucesso = document.getElementById("blocoLocalSucesso");
+
+        const formAgendamento = document.getElementById("formAgendamento");
+        const selectData = document.getElementById("selectData");
+        const infoDatas = document.getElementById("infoDatas");
+        const buscaTema = document.getElementById("buscaTema");
+        const selectTema = document.getElementById("selectTema");
+        const inputTemaLivre = document.getElementById("inputTemaLivre");
+        const infoTemas = document.getElementById("infoTemas");
+        const buscaCantico = document.getElementById("buscaCantico");
+        const selectCantico = document.getElementById("selectCantico");
+        const inputCanticoOutro = document.getElementById("inputCanticoOutro");
+        const inputOrador = document.getElementById("inputOrador");
+        const inputCongregacao = document.getElementById("inputCongregacao");
+        const inputEmail = document.getElementById("inputEmail");
+        const inputArquivos = document.getElementById("inputArquivos");
+        const btnSelecionarArquivos = document.getElementById("btnSelecionarArquivos");
+        const listaArquivosSelecionados = document.getElementById("listaArquivosSelecionados");
+        const btnEnviarAgendamento = document.getElementById("btnEnviarAgendamento");
+        const resumoConfirmacao = document.getElementById("resumoConfirmacao");
+        const avisoUploadParcial = document.getElementById("avisoUploadParcial");
+
+        // =========================================================================
+        // UTILITÁRIOS SEGUROS
+        // =========================================================================
+
+        function normalizarTextoBusca(str) {
+            return String(str || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim();
+        }
+
+        function formatarDataYMD(dateObj) {
+            const ano = dateObj.getFullYear();
+            const mes = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const dia = String(dateObj.getDate()).padStart(2, "0");
+            return `${ano}-${mes}-${dia}`;
+        }
+
+        function formatarDataBR(ymd) {
+            const p = String(ymd || "").split("-");
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+        }
+
+        function formatarTamanho(bytes) {
+            const n = Number(bytes) || 0;
+            if (n < 1024) return `${n} B`;
+            if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+            return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function obterExtensao(nomeArquivo) {
+            const partes = String(nomeArquivo || "").split(".");
+            return partes.length > 1 ? partes.pop().toLowerCase() : "";
+        }
+
+        function validarEmailBasico(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+        }
+
+        function mostrarStatus(texto, tipo = "info") {
+            barraStatus.textContent = texto;
+            barraStatus.className = "status-barra";
+            if (tipo === "erro") barraStatus.classList.add("status-erro");
+            if (tipo === "sucesso") barraStatus.classList.add("status-sucesso");
+            barraStatus.classList.remove("hidden");
+            barraStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function ocultarStatus() {
+            barraStatus.classList.add("hidden");
+            barraStatus.textContent = "";
+        }
+
+        function exibirTelaErro(titulo, mensagem) {
+            telaCarregando.classList.add("hidden");
+            telaFormulario.classList.add("hidden");
+            telaSucesso.classList.add("hidden");
+            erroTitulo.textContent = titulo;
+            erroMensagem.textContent = mensagem;
+            telaErro.classList.remove("hidden");
+        }
+
+        function lerArquivoBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const res = String(reader.result || "");
+                    const idx = res.indexOf(",");
+                    if (idx === -1) return reject(new Error("Falha ao ler arquivo."));
+                    resolve(res.slice(idx + 1));
+                };
+                reader.onerror = () => reject(new Error("Erro ao ler arquivo do dispositivo."));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function chamarApiPublica(action, dadosExtras = {}) {
+            const resposta = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                redirect: "follow",
+                body: JSON.stringify({ action, ...dadosExtras })
+            });
+
+            if (!resposta.ok) {
+                throw new Error(`Falha de comunicação com o servidor (HTTP ${resposta.status}).`);
+            }
+
+            const json = await resposta.json();
+            if (!json.ok) {
+                throw new Error(json.error || "Não foi possível completar a solicitação.");
+            }
+            return json;
+        }
+
+        // =========================================================================
+        // CÁLCULO DE DATAS DISPONÍVEIS E EVENTOS ESPECIAIS
+        // =========================================================================
+
+        function interpretarDiaFimDeSemana(valor) {
+            if (valor === 0 || valor === "0") return 0;
+            if (valor === 6 || valor === "6") return 6;
+            const norm = normalizarTextoBusca(valor);
+            if (norm.includes("sabad")) return 6;
+            if (norm.includes("doming")) return 0;
+            const num = Number(valor);
+            if (!Number.isNaN(num) && num >= 0 && num <= 6) return num;
+            return 0; // Fallback seguro: Domingo
+        }
+
+        function inicioDaSemanaISO(ymd) {
+            const d = new Date(ymd + "T12:00:00");
+            const dia = d.getDay(); // 0 = Dom, 1 = Seg ... 6 = Sab
+            const diffParaSegunda = dia === 0 ? -6 : 1 - dia;
+            d.setDate(d.getDate() + diffParaSegunda);
+            return formatarDataYMD(d);
+        }
+
+        function docSemanaEhEventoEspecial(docData) {
+            if (!docData || typeof docData !== "object") return false;
+
+            const flagsBoleanas = [
+                "is_evento_especial", "evento_especial_ativo", "sem_reuniao",
+                "eh_assembleia", "eh_congresso", "eh_visita", "eh_celebracao",
+                "visita_superintendente", "modo_assembleia", "modo_congresso"
+            ];
+            for (const flag of flagsBoleanas) {
+                if (docData[flag] === true) return true;
+            }
+
+            const camposTexto = [
+                "tipo", "tipo_reuniao", "tipo_semana", "tipo_evento",
+                "evento", "evento_especial", "aviso_especial", "modo", "status"
+            ];
+            const palavrasBloqueio = ["assembleia", "congresso", "visita", "superintendente", "celebracao", "memorial"];
+
+            for (const campo of camposTexto) {
+                const val = docData[campo];
+                if (typeof val === "string" && val.trim() !== "") {
+                    const norm = normalizarTextoBusca(val);
+                    if (palavrasBloqueio.some((p) => norm.includes(p))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function gerarDatasDisponiveis(diaSemanaAlvo, janelaMeses, datasOcupadasSet, semanasBloqueadasSet) {
+            const hoje = new Date();
+            const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, 12, 0, 0);
+            const limite = new Date(hoje.getFullYear(), hoje.getMonth() + janelaMeses, hoje.getDate(), 12, 0, 0);
+
+            const datas = [];
+            const cursor = new Date(inicio.getTime());
+
+            while (cursor.getDay() !== diaSemanaAlvo) {
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            while (cursor <= limite) {
+                const ymd = formatarDataYMD(cursor);
+                const semanaChave = inicioDaSemanaISO(ymd);
+
+                if (!datasOcupadasSet.has(ymd) && !datasPendentesSet.has(ymd) && !semanasBloqueadasSet.has(semanaChave)) {
+                    datas.push({
+                        ymd,
+                        rotulo: `${DIAS_SEMANA_PT[cursor.getDay()]}, ${formatarDataBR(ymd)}`
+                    });
+                }
+                cursor.setDate(cursor.getDate() + 7);
+            }
+
+            return datas;
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO DE LOCAL, TEMAS (REGRA 1 ANO) E CÂNTICOS
+        // =========================================================================
+
+        function renderizarBlocoLocal(elementoAlvo, cfg) {
+            elementoAlvo.textContent = "";
+            const temHorario = !!(cfg.horarioReuniao && cfg.horarioReuniao.trim());
+            const temEndereco = !!(cfg.enderecoSalao && cfg.enderecoSalao.trim());
+            const linkSeguro = (cfg.linkMapaSalao || "").trim();
+            const temMapa = linkSeguro.startsWith("https://") || linkSeguro.startsWith("http://");
+
+            if (!temHorario && !temEndereco && !temMapa) {
+                elementoAlvo.classList.add("hidden");
+                return;
+            }
+
+            if (temHorario) {
+                const p = document.createElement("div");
+                p.className = "caixa-local-linha";
+                const strong = document.createElement("strong");
+                strong.textContent = "Horário da reunião: ";
+                p.appendChild(strong);
+                p.appendChild(document.createTextNode(cfg.horarioReuniao));
+                elementoAlvo.appendChild(p);
+            }
+
+            if (temEndereco) {
+                const p = document.createElement("div");
+                p.className = "caixa-local-linha";
+                const strong = document.createElement("strong");
+                strong.textContent = "Endereço do Salão: ";
+                p.appendChild(strong);
+                p.appendChild(document.createTextNode(cfg.enderecoSalao));
+                elementoAlvo.appendChild(p);
+            }
+
+            if (temMapa) {
+                const a = document.createElement("a");
+                a.className = "link-mapa";
+                a.setAttribute("href", linkSeguro);
+                a.setAttribute("target", "_blank");
+                a.setAttribute("rel", "noopener noreferrer");
+                a.textContent = "📍 Abrir localização no Mapa";
+                elementoAlvo.appendChild(a);
+            }
+
+            elementoAlvo.classList.remove("hidden");
+        }
+
+        function atualizarTemasParaData(dataYMD) {
+            if (temasCatalogo.length === 0) {
+                buscaTema.classList.add("hidden");
+                selectTema.classList.add("hidden");
+                selectTema.required = false;
+                inputTemaLivre.classList.remove("hidden");
+                inputTemaLivre.required = true;
+                infoTemas.textContent = "Digite o número e o título do tema escolhido.";
+                return;
+            }
+
+            if (!dataYMD) {
+                temasLiberadosParaData = [];
+                buscaTema.value = "";
+                buscaTema.disabled = true;
+                selectTema.disabled = true;
+                selectTema.textContent = "";
+                const opt = document.createElement("option");
+                opt.value = "";
+                opt.textContent = "Escolha primeiro uma data acima...";
+                selectTema.appendChild(opt);
+                infoTemas.textContent = "Os temas já proferidos no período de 1 ano são ocultados automaticamente.";
+                return;
+            }
+
+            const dataNovaMs = new Date(dataYMD + "T12:00:00").getTime();
+            const temasBloqueados = new Set();
+
+            discursosExistentes.forEach((d) => {
+                if (!d.data || !d.tema) return;
+                const dataDocMs = new Date(d.data + "T12:00:00").getTime();
+                if (!Number.isNaN(dataDocMs) && Math.abs(dataNovaMs - dataDocMs) < UM_ANO_EM_MS) {
+                    temasBloqueados.add(String(d.tema).trim());
+                }
+            });
+
+            temasLiberadosParaData = temasCatalogo.filter((t) => !temasBloqueados.has(String(t).trim()));
+            const qtdOcultos = temasCatalogo.length - temasLiberadosParaData.length;
+
+            buscaTema.value = "";
+            buscaTema.disabled = false;
+            selectTema.disabled = false;
+            renderizarOpcoesTemas("");
+
+            infoTemas.textContent =
+                `${temasLiberadosParaData.length} temas liberados para ${formatarDataBR(dataYMD)}` +
+                (qtdOcultos > 0 ? ` (${qtdOcultos} ocultados pela regra de 1 ano).` : ".");
+        }
+
+        function renderizarOpcoesTemas(filtroTexto) {
+            const termo = normalizarTextoBusca(filtroTexto);
+            const valorAtual = selectTema.value;
+            selectTema.textContent = "";
+
+            const filtrados = termo
+                ? temasLiberadosParaData.filter((t) => normalizarTextoBusca(t).includes(termo))
+                : temasLiberadosParaData;
+
+            const optPadrao = document.createElement("option");
+            optPadrao.value = "";
+            optPadrao.textContent = filtrados.length > 0
+                ? (termo ? `Selecione entre ${filtrados.length} tema(s) encontrado(s)...` : "Selecione um tema disponível...")
+                : "Nenhum tema encontrado com esse filtro";
+            selectTema.appendChild(optPadrao);
+
+            filtrados.forEach((tema) => {
+                const opt = document.createElement("option");
+                opt.value = tema;
+                opt.textContent = tema;
+                selectTema.appendChild(opt);
+            });
+
+            if (valorAtual && filtrados.includes(valorAtual)) {
+                selectTema.value = valorAtual;
+            }
+        }
+
+        function renderizarOpcoesCanticos(filtroTexto) {
+            if (canticosCatalogo.length === 0) {
+                buscaCantico.classList.add("hidden");
+                selectCantico.classList.add("hidden");
+                inputCanticoOutro.classList.remove("hidden");
+                return;
+            }
+
+            const termo = normalizarTextoBusca(filtroTexto);
+            const valorAtual = selectCantico.value;
+            selectCantico.textContent = "";
+
+            const optVazio = document.createElement("option");
+            optVazio.value = "";
+            optVazio.textContent = "Ainda vou definir depois (opcional)";
+            selectCantico.appendChild(optVazio);
+
+            const filtrados = termo
+                ? canticosCatalogo.filter((c) => normalizarTextoBusca(c).includes(termo))
+                : canticosCatalogo;
+
+            filtrados.forEach((cantico) => {
+                const opt = document.createElement("option");
+                opt.value = cantico;
+                opt.textContent = cantico;
+                selectCantico.appendChild(opt);
+            });
+
+            const optOutro = document.createElement("option");
+            optOutro.value = "__OUTRO__";
+            optOutro.textContent = "Outro número de cântico...";
+            selectCantico.appendChild(optOutro);
+
+            if (valorAtual && (valorAtual === "__OUTRO__" || filtrados.includes(valorAtual))) {
+                selectCantico.value = valorAtual;
+            }
+        }
+
+        // =========================================================================
+        // GESTÃO DE ARQUIVOS ANEXADOS (OPCIONAL)
+        // =========================================================================
+
+        function renderizarArquivosSelecionados() {
+            listaArquivosSelecionados.textContent = "";
+            arquivosSelecionados.forEach((file, index) => {
+                const chip = document.createElement("div");
+                chip.className = "arquivo-chip";
+
+                const nome = document.createElement("span");
+                nome.className = "arquivo-chip-nome";
+                nome.textContent = `📄 ${file.name} (${formatarTamanho(file.size)})`;
+
+                const btnRem = document.createElement("button");
+                btnRem.type = "button";
+                btnRem.className = "btn-remover-arq";
+                btnRem.textContent = "Remover";
+                btnRem.addEventListener("click", () => {
+                    if (enviando) return;
+                    arquivosSelecionados.splice(index, 1);
+                    renderizarArquivosSelecionados();
+                });
+
+                chip.appendChild(nome);
+                chip.appendChild(btnRem);
+                listaArquivosSelecionados.appendChild(chip);
+            });
+        }
+
+        btnSelecionarArquivos.addEventListener("click", () => {
+            if (enviando) return;
+            inputArquivos.click();
+        });
+
+        inputArquivos.addEventListener("change", (e) => {
+            const novos = Array.from(e.target.files || []);
+            inputArquivos.value = "";
+            if (!novos.length) return;
+
+            ocultarStatus();
+            for (const file of novos) {
+                if (arquivosSelecionados.length >= MAX_ARQUIVOS) {
+                    mostrarStatus(`Limite máximo de ${MAX_ARQUIVOS} arquivos por envio atingido.`, "erro");
+                    break;
+                }
+                const ext = obterExtensao(file.name);
+                if (!ext || !EXTENSOES_PERMITIDAS.has(ext)) {
+                    mostrarStatus(`Formato não permitido em "${file.name}".`, "erro");
+                    continue;
+                }
+                if (file.size > MAX_BYTES_ARQUIVO) {
+                    mostrarStatus(`"${file.name}" passa do limite de 25 MB. Conclua o agendamento sem esse arquivo e envie depois ao responsável.`, "erro");
+                    continue;
+                }
+                arquivosSelecionados.push(file);
+            }
+            renderizarArquivosSelecionados();
+        });
+
+        // =========================================================================
+        // EVENTOS DE FORMULÁRIO E SUBMISSÃO
+        // =========================================================================
+
+        selectData.addEventListener("change", () => {
+            atualizarTemasParaData(selectData.value);
+        });
+
+        buscaTema.addEventListener("input", () => {
+            renderizarOpcoesTemas(buscaTema.value);
+        });
+
+        buscaCantico.addEventListener("input", () => {
+            renderizarOpcoesCanticos(buscaCantico.value);
+        });
+
+        selectCantico.addEventListener("change", () => {
+            if (selectCantico.value === "__OUTRO__") {
+                inputCanticoOutro.classList.remove("hidden");
+                inputCanticoOutro.focus();
+            } else {
+                inputCanticoOutro.classList.add("hidden");
+                inputCanticoOutro.value = "";
+            }
+        });
+
+        function montarResumoSucesso(dados, midiaInfo) {
+            resumoConfirmacao.textContent = "";
+            const itens = [
+                { rotulo: "Data escolhida: ", valor: dados.dataRotulo },
+                { rotulo: "Tema: ", valor: dados.tema },
+                { rotulo: "Cântico inicial: ", valor: dados.cantico || "A definir" },
+                { rotulo: "Orador: ", valor: dados.orador },
+                { rotulo: "Congregação: ", valor: dados.congregacao },
+                {
+                    rotulo: "Lembretes por e-mail: ",
+                    valor: dados.emailOrador
+                        ? `${dados.emailOrador} (30 dias, 15 dias e 2 dias antes)`
+                        : "Não solicitado"
+                },
+                { rotulo: "Playlist / Mídia: ", valor: midiaInfo }
+            ];
+
+            itens.forEach((item) => {
+                const linha = document.createElement("div");
+                linha.className = "resumo-linha";
+
+                const spanRotulo = document.createElement("span");
+                spanRotulo.className = "resumo-rotulo";
+                spanRotulo.textContent = item.rotulo;
+
+                linha.appendChild(spanRotulo);
+                linha.appendChild(document.createTextNode(item.valor));
+                resumoConfirmacao.appendChild(linha);
+            });
+        }
+
+        formAgendamento.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (enviando) return;
+            ocultarStatus();
+
+            const dataYMD = selectData.value;
+            const dataRotulo = selectData.options[selectData.selectedIndex]
+                ? selectData.options[selectData.selectedIndex].textContent
+                : formatarDataBR(dataYMD);
+
+            const tema = temasCatalogo.length > 0
+                ? selectTema.value.trim()
+                : inputTemaLivre.value.trim();
+
+            let cantico = "";
+            if (canticosCatalogo.length === 0 || selectCantico.value === "__OUTRO__") {
+                cantico = inputCanticoOutro.value.trim();
+            } else {
+                cantico = selectCantico.value.trim();
+            }
+
+            const orador = inputOrador.value.trim();
+            const congregacao = inputCongregacao.value.trim();
+            const emailOrador = inputEmail.value.trim();
+
+            if (!dataYMD) {
+                mostrarStatus("Por favor, escolha uma data disponível.", "erro");
+                selectData.focus();
+                return;
+            }
+            if (!tema) {
+                mostrarStatus("Por favor, selecione o tema do discurso.", "erro");
+                (temasCatalogo.length > 0 ? selectTema : inputTemaLivre).focus();
+                return;
+            }
+            if (!orador) {
+                mostrarStatus("Por favor, informe o seu nome.", "erro");
+                inputOrador.focus();
+                return;
+            }
+            if (!congregacao) {
+                mostrarStatus("Por favor, informe a sua congregação.", "erro");
+                inputCongregacao.focus();
+                return;
+            }
+            if (emailOrador && !validarEmailBasico(emailOrador)) {
+                mostrarStatus("Informe um endereço de e-mail válido ou deixe o campo em branco.", "erro");
+                inputEmail.focus();
+                return;
+            }
+
+            enviando = true;
+            btnEnviarAgendamento.disabled = true;
+            btnSelecionarArquivos.disabled = true;
+            btnEnviarAgendamento.textContent = "⏳ Registrando agendamento...";
+            mostrarStatus("Enviando sua escolha de discurso...");
+
+            try {
+                const resSubmit = await chamarApiPublica("disc_submitInvite", {
+                    inviteCode: codigoConviteAtual,
+                    data: dataYMD,
+                    tema,
+                    cantico,
+                    orador,
+                    congregacao,
+                    emailOrador,
+                    qtdArquivos: arquivosSelecionados.length
+                });
+
+                let enviadosOk = 0;
+                const falhasUpload = [];
+
+                if (arquivosSelecionados.length > 0 && resSubmit.uploadToken) {
+                    for (let i = 0; i < arquivosSelecionados.length; i++) {
+                        const file = arquivosSelecionados[i];
+                        mostrarStatus(`Agendamento salvo! Enviando arquivo ${i + 1} de ${arquivosSelecionados.length}: ${file.name}...`);
+                        try {
+                            const base64Data = await lerArquivoBase64(file);
+                            await chamarApiPublica("disc_uploadInviteFile", {
+                                solicitacaoId: resSubmit.solicitacaoId,
+                                uploadToken: resSubmit.uploadToken,
+                                fileName: file.name,
+                                mimeType: file.type || "application/octet-stream",
+                                base64Data
+                            });
+                            enviadosOk++;
+                        } catch (errUp) {
+                            console.error("Erro no upload de arquivo do convite:", errUp);
+                            falhasUpload.push(file.name);
+                        }
+                    }
+                }
+
+                const midiaResumo = arquivosSelecionados.length === 0
+                    ? "Nenhum arquivo anexado"
+                    : `${enviadosOk} de ${arquivosSelecionados.length} arquivo(s) enviado(s)`;
+
+                montarResumoSucesso({ dataRotulo, tema, cantico, orador, congregacao, emailOrador }, midiaResumo);
+
+                if (falhasUpload.length > 0) {
+                    avisoUploadParcial.textContent =
+                        `Atenção: o seu agendamento foi salvo normalmente, mas houve falha na conexão ao enviar: ${falhasUpload.join(", ")}. Basta enviar esse(s) arquivo(s) diretamente ao irmão responsável depois.`;
+                    avisoUploadParcial.classList.remove("hidden");
+                }
+
+                renderizarBlocoLocal(blocoLocalSucesso, configLocal);
+                telaFormulario.classList.add("hidden");
+                telaSucesso.classList.remove("hidden");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } catch (err) {
+                console.error("Erro ao enviar agendamento:", err);
+                mostrarStatus(err.message || "Erro ao registrar sua escolha. Tente novamente.", "erro");
+                enviando = false;
+                btnEnviarAgendamento.disabled = false;
+                btnSelecionarArquivos.disabled = false;
+                btnEnviarAgendamento.textContent = "✅ Confirmar Escolha do Discurso";
+            }
+        });
+
+        // =========================================================================
+        // INICIALIZAÇÃO
+        // =========================================================================
+
+        async function iniciarPagina() {
+            const params = new URLSearchParams(window.location.search);
+            codigoConviteAtual = (params.get("convite") || "").trim().toUpperCase();
+
+            if (!codigoConviteAtual) {
+                exibirTelaErro(
+                    "Link de convite ausente",
+                    "Esta página só pode ser acessada através do link de convite exclusivo enviado pelo irmão responsável pelos discursos."
+                );
+                return;
+            }
+
+            try {
+                // 1. Valida convite no Apps Script
+                const resConvite = await chamarApiPublica("disc_validateInvite", {
+                    inviteCode: codigoConviteAtual
+                });
+
+                configLocal = resConvite.config || {};
+                datasPendentesSet = new Set(Array.isArray(resConvite.datasPendentes) ? resConvite.datasPendentes : []);
+
+                // 2. Carrega catálogos, regras e agenda do Firestore em paralelo
+                const seteDiasAtras = new Date();
+                seteDiasAtras.setDate(seteDiasAtras.getDate() - 7);
+                const corteSemanas = formatarDataYMD(seteDiasAtras);
+
+                const [
+                    snapConfigGeral,
+                    snapTemas,
+                    snapCanticos,
+                    snapDiscursos,
+                    snapSemanas
+                ] = await Promise.all([
+                    getDoc(doc(db, "configuracoes", "geral")),
+                    getDoc(doc(db, "configuracoes", "lista_temas_discursos")),
+                    getDoc(doc(db, "configuracoes", "lista_canticos_discursos")),
+                    getDocs(collection(db, "agendamento_discursos")),
+                    getDocs(query(collection(db, "programacoes_semanais"), where("data", ">=", corteSemanas)))
+                ]);
+
+                const dadosGerais = snapConfigGeral.exists() ? snapConfigGeral.data() : {};
+                const nomeCong = configLocal.nomeCongregacao || dadosGerais.nome_congregacao || "";
+                if (nomeCong) {
+                    tituloCongregacao.textContent = `Discurso Público — ${nomeCong}`;
+                }
+
+                if (resConvite.invite && resConvite.invite.rotuloOrador) {
+                    subtituloConvite.textContent = `Convite preparado para: ${resConvite.invite.rotuloOrador}`;
+                    inputOrador.value = resConvite.invite.rotuloOrador;
+                }
+
+                temasCatalogo = snapTemas.exists() && Array.isArray(snapTemas.data().temas)
+                    ? [...snapTemas.data().temas].sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
+                    : [];
+
+                canticosCatalogo = snapCanticos.exists() && Array.isArray(snapCanticos.data().canticos)
+                    ? [...snapCanticos.data().canticos].sort((a, b) => parseInt(a, 10) - parseInt(b, 10))
+                    : [];
+
+                const datasOcupadasSet = new Set();
+                discursosExistentes = [];
+                snapDiscursos.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (d && d.data) {
+                        discursosExistentes.push(d);
+                        datasOcupadasSet.add(String(d.data).trim());
+                    }
+                });
+
+                const semanasBloqueadasSet = new Set();
+                snapSemanas.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    const dataDoc = (d && d.data) ? String(d.data).trim() : docSnap.id;
+                    if (docSemanaEhEventoEspecial(d) && /^\d{4}-\d{2}-\d{2}$/.test(dataDoc)) {
+                        semanasBloqueadasSet.add(inicioDaSemanaISO(dataDoc));
+                    }
+                });
+
+                // 3. Monta a lista de datas disponíveis nos próximos 3 meses
+                const diaFimSemana = interpretarDiaFimDeSemana(
+                    dadosGerais.dia_reuniao_fim !== undefined ? dadosGerais.dia_reuniao_fim : dadosGerais.dia_fim_semana
+                );
+                const janelaMeses = Number(configLocal.janelaMeses) || 3;
+                const datasLivres = gerarDatasDisponiveis(diaFimSemana, janelaMeses, datasOcupadasSet, semanasBloqueadasSet);
+
+                selectData.textContent = "";
+                if (datasLivres.length === 0) {
+                    const optVazio = document.createElement("option");
+                    optVazio.value = "";
+                    optVazio.textContent = "Nenhuma data disponível nos próximos meses";
+                    selectData.appendChild(optVazio);
+                    selectData.disabled = true;
+                    btnEnviarAgendamento.disabled = true;
+                    infoDatas.textContent = "Todas as datas da janela atual já estão preenchidas. Fale com o irmão responsável pelos discursos.";
+                } else {
+                    const optPadrao = document.createElement("option");
+                    optPadrao.value = "";
+                    optPadrao.textContent = "Selecione uma data disponível...";
+                    selectData.appendChild(optPadrao);
+
+                    datasLivres.forEach((item) => {
+                        const opt = document.createElement("option");
+                        opt.value = item.ymd;
+                        opt.textContent = item.rotulo;
+                        selectData.appendChild(opt);
+                    });
+
+                    infoDatas.textContent = `Exibindo ${datasLivres.length} data(s) livre(s) nos próximos ${janelaMeses} meses (${DIAS_SEMANA_PT[diaFimSemana]}).`;
+                }
+
+                renderizarOpcoesCanticos("");
+                renderizarBlocoLocal(blocoLocalForm, configLocal);
+
+                if (temasCatalogo.length === 0) {
+                    atualizarTemasParaData("");
+                }
+
+                telaCarregando.classList.add("hidden");
+                telaFormulario.classList.remove("hidden");
+            } catch (err) {
+                console.error("Erro ao iniciar agendar.html:", err);
+                exibirTelaErro(
+                    "Convite indisponível",
+                    err.message || "Não foi possível validar o convite agora. Tente novamente em instantes."
+                );
+            }
+        }
+
+        iniciarPagina();
+    </script>
+</body>
+</html>
