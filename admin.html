@@ -292,34 +292,112 @@
     </div>
 </div>
 
-    <!-- ================= NOVO PAINEL: DISCURSOS PÚBLICOS ================= -->
+        <!-- ================= NOVO PAINEL: DISCURSOS PÚBLICOS ================= -->
             <div id="painel-discursos" style="display: none; width: 100%; clear: both;">
                 <div class="container-escala">
+                    <div id="statusDiscursosPrivado" style="display: none; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; font-size: 13.5px; font-weight: bold;"></div>
+
+                    <!-- SOLICITAÇÕES RECEBIDAS DE ORADORES (APROVAÇÃO EM 1 CLIQUE) -->
+                    <div id="blocoSolicitacoesPendentes" style="display: none; background: #fff8e1; padding: 18px; border-radius: 8px; margin-bottom: 18px; border: 1px solid #ffe082; border-left: 5px solid #f57c00;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <h2 style="margin: 0; color: #e65100; font-size: 17px;">
+                                📩 Solicitações Pendentes de Aprovação <span id="badgeQtdPendentes" style="background: #ef6c00; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 6px;">0</span>
+                            </h2>
+                            <button type="button" id="btnAtualizarPainelDiscursos" class="btn-config" style="margin: 0; padding: 6px 12px; background: #fff; border: 1px solid #ffcc80; color: #e65100;">🔄 Atualizar</button>
+                        </div>
+                        <div id="listaSolicitacoesPendentes" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+
+                    <!-- GERADOR DE CONVITE ÚNICO + CONFIGURAÇÃO DE E-MAILS E SALÃO -->
+                    <div style="background: #f1f8e9; padding: 18px; border-radius: 8px; margin-bottom: 18px; border: 1px solid #c5e1a5; border-left: 5px solid #2e7d32;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <div>
+                                <h2 style="margin: 0; color: #1b5e20; font-size: 17px;">🔗 Convite de Autoagendamento para Orador</h2>
+                                <small style="color: #555;">Gere um link de uso único com as datas livres (3 meses), temas pela regra de 1 ano e envio opcional de playlist.</small>
+                            </div>
+                            <button type="button" id="btnToggleConfigDiscursos" class="btn-config" style="margin: 0; padding: 8px 12px; background: #ffffff; color: #1b5e20; border: 1px solid #a5d6a7;">⚙️ Configurar E-mails e Salão</button>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <input type="text" id="inputRotuloConvite" placeholder="Nome do orador convidado (Opcional — ex: Irmão João)" maxlength="80" style="flex: 2; min-width: 220px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background: #fff;">
+                            <button type="button" id="btnGerarConviteDiscurso" class="btn-salvar" style="margin: 0; flex: 1; min-width: 190px; background-color: #2e7d32;">🔗 Gerar Link de Convite</button>
+                        </div>
+
+                        <div id="boxLinkConviteGerado" style="display: none; margin-top: 12px; padding: 12px; background: #ffffff; border: 1px solid #a5d6a7; border-radius: 6px;">
+                            <div style="font-size: 12.5px; font-weight: bold; color: #1b5e20; margin-bottom: 6px;">Link exclusivo gerado (uso único):</div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                <input type="text" id="inputLinkConviteGerado" readonly style="flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; background: #f8f9fa; font-size: 13px;">
+                                <button type="button" id="btnCopiarLinkConvite" class="btn-config" style="margin: 0; padding: 8px 12px; background: #1565c0; color: #fff;">📋 Copiar Link</button>
+                                <button type="button" id="btnWhatsappConvite" class="btn-config" style="margin: 0; padding: 8px 12px; background: #25D366; color: #fff;">📱 Enviar no WhatsApp</button>
+                            </div>
+                        </div>
+
+                        <!-- CONFIGURAÇÕES PRIVADAS (E-MAILS DOS RESPONSÁVEIS, HORÁRIO E ENDEREÇO DO SALÃO) -->
+                        <div id="areaConfigDiscursos" style="display: none; margin-top: 15px; padding: 15px; background: #ffffff; border: 1px solid #c5e1a5; border-radius: 6px;">
+                            <h3 style="margin: 0 0 10px 0; color: #1565c0; font-size: 15px;">⚙️ Notificações e Dados do Salão (para E-mails e Lembretes)</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                                <div>
+                                    <label for="cfgDiscEmails" style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px;">E-mails dos responsáveis (separados por vírgula):</label>
+                                    <input type="text" id="cfgDiscEmails" placeholder="responsavel@gmail.com, ajudante@gmail.com" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                                </div>
+                                <div>
+                                    <label for="cfgDiscNomeCong" style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px;">Nome da congregação nos e-mails:</label>
+                                    <input type="text" id="cfgDiscNomeCong" placeholder="Ex: Congregação Uiraúna" maxlength="100" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                                </div>
+                                <div>
+                                    <label for="cfgDiscHorario" style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px;">Horário da reunião de fim de semana:</label>
+                                    <input type="text" id="cfgDiscHorario" placeholder="Ex: Domingo às 09:00" maxlength="80" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                                </div>
+                                <div>
+                                    <label for="cfgDiscEndereco" style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px;">Endereço do Salão do Reino:</label>
+                                    <input type="text" id="cfgDiscEndereco" placeholder="Rua, número, bairro, cidade" maxlength="220" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                                </div>
+                                <div style="grid-column: 1 / -1;">
+                                    <label for="cfgDiscMapa" style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px;">Link do Google Maps do Salão (Opcional):</label>
+                                    <input type="url" id="cfgDiscMapa" placeholder="https://maps.app.goo.gl/..." maxlength="300" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px;">
+                                </div>
+                            </div>
+                            <button type="button" id="btnSalvarConfigDiscursos" class="btn-salvar" style="margin: 0; background-color: #1565c0; width: 100%;">💾 Salvar Configurações de E-mail e Salão</button>
+                        </div>
+
+                        <details style="margin-top: 12px;">
+                            <summary style="cursor: pointer; font-size: 13px; font-weight: bold; color: #2e7d32;">Ver convites gerados recentemente</summary>
+                            <div id="listaConvitesRecentes" style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto;"></div>
+                        </details>
+                    </div>
+
                     <div class="escala-header" style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #bbdefb;">
-                        <h2 style="margin: 0 0 15px 0; color: #1565c0; font-size: 18px;">Agendar Novo Discurso</h2>
+                        <h2 style="margin: 0 0 15px 0; color: #1565c0; font-size: 18px;">Agendar Novo Discurso (Manual)</h2>
                         
                         <form id="formDiscurso">
                             <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;">
-                                <input type="date" id="discData" required style="flex: 1; min-width: 150px;" class="btn-config" style="background: white;">
+                                <input type="date" id="discData" required style="flex: 1; min-width: 150px; background: white; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
                                 
-                                <input type="text" id="discCantico" list="listaCanticosDiscurso" placeholder="Cântico (Ex: 77 - Luz num mundo sombrio)" required style="flex: 1.5; min-width: 200px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                <input type="text" id="discCantico" list="listaCanticosDiscurso" placeholder="Cântico (Opcional - Ex: 77)" style="flex: 1.5; min-width: 200px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
                                 <button type="button" id="btnAbrirModalCanticos" class="btn-config" style="margin: 0; padding: 10px; background-color: #e0e0e0; color: #333;" title="Gerenciar Cânticos">🎵 Cânticos</button>
 
                                 <input type="text" id="discTema" list="listaTemasDiscurso" placeholder="Tema (Digite o Nº ou Título)" required style="flex: 2; min-width: 200px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
                                 <button type="button" id="btnAbrirModalTemas" class="btn-config" style="margin: 0; padding: 10px; background-color: #e0e0e0; color: #333;" title="Gerenciar Temas">⚙️ Temas</button>
                             </div>
                             <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
-                                <input type="text" id="discOrador" placeholder="Nome do Orador" required style="flex: 2; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
-                                <input type="text" id="discCongregacao" placeholder="Congregação de Origem" required style="flex: 2; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
-                                <input type="text" id="discLanche" placeholder="Grupo do Lanche (Opcional)" style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                <input type="text" id="discOrador" placeholder="Nome do Orador" required style="flex: 2; min-width: 180px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                <input type="text" id="discCongregacao" placeholder="Congregação de Origem" required style="flex: 2; min-width: 180px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                <input type="text" id="discLanche" placeholder="Grupo do Lanche (Opcional)" style="flex: 1; min-width: 150px; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                                <input type="email" id="discEmailOrador" placeholder="E-mail do Orador para lembretes 30d/15d/2d (Opcional — salvo só no registro privado)" style="flex: 1; min-width: 240px; padding: 10px; border: 1px solid #90caf9; border-radius: 5px; background: #ffffff;">
                             </div>
                             
                             <div id="alertaTemaDiscurso" style="color: #d84315; font-weight: bold; margin-bottom: 10px; font-size: 14px; display: none; padding: 10px; background: #ffccbc; border-radius: 5px;"></div>
                             
-                            <button type="submit" class="btn-salvar" id="btnSalvarDiscurso" style="margin: 0; background-color: #1565c0; width: 100%;">💾 Salvar Discurso na Agenda</button>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button type="submit" class="btn-salvar" id="btnSalvarDiscurso" style="margin: 0; background-color: #1565c0; flex: 1;">💾 Salvar Discurso na Agenda</button>
+                                <button type="button" id="btnCancelarEdicaoDiscurso" class="btn-config" style="display: none; margin: 0; background-color: #757575; color: #fff; padding: 10px 16px;">✖ Cancelar Edição</button>
+                            </div>
                         </form>
                         
                     </div>
+
 
                     <div class="table-responsive">
                         <table class="tabela-mensal" id="tabela-discursos" style="width: 100%; border-collapse: collapse;">
