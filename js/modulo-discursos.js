@@ -477,6 +477,34 @@ function renderizarConvitesRecentes() {
         return;
     }
 
+    const qtdAntigos = convitesRecentes.filter((c) => c.status !== "Ativo").length;
+    if (qtdAntigos > 0) {
+        const barraLimpeza = document.createElement("div");
+        barraLimpeza.style.cssText = "display: flex; justify-content: flex-end; margin-bottom: 4px;";
+
+        const btnLimparAntigos = document.createElement("button");
+        btnLimparAntigos.type = "button";
+        btnLimparAntigos.style.cssText = "border: 1px solid #ccc; background: #f5f5f5; color: #444; border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 11.5px; font-weight: bold;";
+        btnLimparAntigos.textContent = `🧹 Limpar usados/cancelados (${qtdAntigos})`;
+        btnLimparAntigos.addEventListener("click", async () => {
+            if (!confirm("Remover da lista todos os convites já usados ou cancelados? (Os discursos agendados não serão afetados.)")) return;
+            btnLimparAntigos.disabled = true;
+            btnLimparAntigos.textContent = "⏳ Limpando...";
+            try {
+                const res = await chamarApiDiscursos("disc_clearOldInvites");
+                mostrarStatusPrivado(`${res.removidos || 0} convite(s) antigo(s) removido(s) da lista.`, "sucesso");
+                await carregarPainelPrivadoDiscursos();
+            } catch (err) {
+                mostrarStatusPrivado(err.message || "Erro ao limpar convites antigos.", "erro");
+                btnLimparAntigos.disabled = false;
+                btnLimparAntigos.textContent = `🧹 Limpar usados/cancelados (${qtdAntigos})`;
+            }
+        });
+
+        barraLimpeza.appendChild(btnLimparAntigos);
+        lista.appendChild(barraLimpeza);
+    }
+
     convitesRecentes.forEach((conv) => {
         const linha = document.createElement("div");
         linha.style.cssText = "background: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;";
@@ -523,26 +551,41 @@ function renderizarConvitesRecentes() {
                 window.open(gerarUrlWhatsapp(url, conv.rotuloOrador), "_blank", "noopener,noreferrer");
             });
 
-            const btnCanc = document.createElement("button");
-            btnCanc.type = "button";
-            btnCanc.style.cssText = "border: 1px solid #ffcdd2; background: #ffebee; color: #c62828; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 11.5px; font-weight: bold;";
-            btnCanc.textContent = "✖";
-            btnCanc.title = "Cancelar convite";
-            btnCanc.addEventListener("click", async () => {
-                if (!confirm(`Cancelar o convite ${conv.codigo}? O link deixará de funcionar.`)) return;
-                try {
-                    await chamarApiDiscursos("disc_cancelInvite", { inviteCode: conv.codigo });
-                    mostrarStatusPrivado(`Convite ${conv.codigo} cancelado.`, "sucesso");
-                    await carregarPainelPrivadoDiscursos();
-                } catch (err) {
-                    mostrarStatusPrivado(err.message || "Erro ao cancelar convite.", "erro");
-                }
-            });
-
             acoes.appendChild(btnCopiar);
             acoes.appendChild(btnWa);
-            acoes.appendChild(btnCanc);
         }
+
+        const btnExcluir = document.createElement("button");
+        btnExcluir.type = "button";
+        btnExcluir.style.cssText = "border: 1px solid #ffcdd2; background: #ffebee; color: #c62828; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 11.5px; font-weight: bold;";
+        btnExcluir.textContent = "🗑️";
+        btnExcluir.title = "Excluir convite definitivamente";
+        btnExcluir.addEventListener("click", async () => {
+            const msg = conv.status === "Ativo"
+                ? `Excluir o convite ${conv.codigo}? O link deixará de funcionar imediatamente e será removido da lista.`
+                : `Remover o convite ${conv.codigo} do histórico?`;
+            if (!confirm(msg)) return;
+
+            btnExcluir.disabled = true;
+            try {
+                await chamarApiDiscursos("disc_deleteInvite", { inviteCode: conv.codigo });
+
+                const inputLink = document.getElementById("inputLinkConviteGerado");
+                const boxLink = document.getElementById("boxLinkConviteGerado");
+                if (inputLink && inputLink.value.includes(conv.codigo)) {
+                    inputLink.value = "";
+                    if (boxLink) boxLink.style.display = "none";
+                }
+
+                mostrarStatusPrivado(`Convite ${conv.codigo} excluído.`, "sucesso");
+                await carregarPainelPrivadoDiscursos();
+            } catch (err) {
+                mostrarStatusPrivado(err.message || "Erro ao excluir convite.", "erro");
+                btnExcluir.disabled = false;
+            }
+        });
+
+        acoes.appendChild(btnExcluir);
 
         linha.appendChild(info);
         linha.appendChild(acoes);
