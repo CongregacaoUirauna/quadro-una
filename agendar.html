@@ -467,7 +467,7 @@
         import { collection, doc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { db } from "./js/firebase-config.js";
 
-        const API_URL = "https://script.google.com/macros/s/AKfycbwDPBr3pZ-XwSTjC8dV366JgP8MQrQfkb6A_dQkIQRGCgTtHkT2-CFH0Jz9nRIiYcDUOA/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbwXFFbl1nI9s7Xzr_apBhXZfNx4ZKGGnW91pT5RXsodVq-8Hd8WhSD6kGxZWKqynFM8Qg/exec";
         const UM_ANO_EM_MS = 31536000000;
         const MAX_BYTES_ARQUIVO = 25 * 1024 * 1024;
         const MAX_ARQUIVOS = 5;
@@ -671,10 +671,10 @@
             return false;
         }
 
-        function gerarDatasDisponiveis(diaSemanaAlvo, janelaMeses, datasOcupadasSet, semanasBloqueadasSet) {
+            function gerarDatasDisponiveis(diaSemanaAlvo, anosAdiante, datasOcupadasSet, semanasBloqueadasSet) {
             const hoje = new Date();
             const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1, 12, 0, 0);
-            const limite = new Date(hoje.getFullYear(), hoje.getMonth() + janelaMeses, hoje.getDate(), 12, 0, 0);
+            const limite = new Date(hoje.getFullYear() + (anosAdiante || 10), hoje.getMonth(), hoje.getDate(), 12, 0, 0);
 
             const datas = [];
             const cursor = new Date(inicio.getTime());
@@ -690,6 +690,7 @@
                 if (!datasOcupadasSet.has(ymd) && !datasPendentesSet.has(ymd) && !semanasBloqueadasSet.has(semanaChave)) {
                     datas.push({
                         ymd,
+                        ano: String(cursor.getFullYear()),
                         rotulo: `${DIAS_SEMANA_PT[cursor.getDay()]}, ${formatarDataBR(ymd)}`
                     });
                 }
@@ -698,6 +699,7 @@
 
             return datas;
         }
+
 
         // =========================================================================
         // RENDERIZAÇÃO DE LOCAL, TEMAS (REGRA 1 ANO) E CÂNTICOS
@@ -1181,37 +1183,47 @@
                     }
                 });
 
-                // 3. Monta a lista de datas disponíveis nos próximos 3 meses
+                // 3. Monta a lista de datas disponíveis sem limite de meses (até 10 anos à frente)
                 const diaFimSemana = interpretarDiaFimDeSemana(
                     dadosGerais.dia_reuniao_fim !== undefined ? dadosGerais.dia_reuniao_fim : dadosGerais.dia_fim_semana
                 );
-                const janelaMeses = Number(configLocal.janelaMeses) || 3;
-                const datasLivres = gerarDatasDisponiveis(diaFimSemana, janelaMeses, datasOcupadasSet, semanasBloqueadasSet);
+                const datasLivres = gerarDatasDisponiveis(diaFimSemana, 10, datasOcupadasSet, semanasBloqueadasSet);
 
                 selectData.textContent = "";
                 if (datasLivres.length === 0) {
                     const optVazio = document.createElement("option");
                     optVazio.value = "";
-                    optVazio.textContent = "Nenhuma data disponível nos próximos meses";
+                    optVazio.textContent = "Nenhuma data disponível";
                     selectData.appendChild(optVazio);
                     selectData.disabled = true;
                     btnEnviarAgendamento.disabled = true;
-                    infoDatas.textContent = "Todas as datas da janela atual já estão preenchidas. Fale com o irmão responsável pelos discursos.";
+                    infoDatas.textContent = "Nenhuma data livre encontrada. Fale com o irmão responsável pelos discursos.";
                 } else {
+                    const frag = document.createDocumentFragment();
                     const optPadrao = document.createElement("option");
                     optPadrao.value = "";
                     optPadrao.textContent = "Selecione uma data disponível...";
-                    selectData.appendChild(optPadrao);
+                    frag.appendChild(optPadrao);
 
+                    const gruposPorAno = new Map();
                     datasLivres.forEach((item) => {
+                        let grupo = gruposPorAno.get(item.ano);
+                        if (!grupo) {
+                            grupo = document.createElement("optgroup");
+                            grupo.setAttribute("label", item.ano);
+                            gruposPorAno.set(item.ano, grupo);
+                            frag.appendChild(grupo);
+                        }
                         const opt = document.createElement("option");
                         opt.value = item.ymd;
                         opt.textContent = item.rotulo;
-                        selectData.appendChild(opt);
+                        grupo.appendChild(opt);
                     });
 
-                    infoDatas.textContent = `Exibindo ${datasLivres.length} data(s) livre(s) nos próximos ${janelaMeses} meses (${DIAS_SEMANA_PT[diaFimSemana]}).`;
+                    selectData.appendChild(frag);
+                    infoDatas.textContent = `Próxima data livre: ${datasLivres[0].rotulo}. Datas já ocupadas ou com eventos especiais são ocultadas automaticamente.`;
                 }
+
 
                 renderizarOpcoesCanticos("");
                 renderizarBlocoLocal(blocoLocalForm, configLocal);
