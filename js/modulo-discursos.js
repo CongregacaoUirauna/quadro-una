@@ -5,7 +5,7 @@ import {
 import { db, auth } from "./firebase-config.js";
 import { permissoesUsuario, configGlobal } from "./estado-global.js";
 
-const API_URL = "https://script.google.com/macros/s/AKfycbwDPBr3pZ-XwSTjC8dV366JgP8MQrQfkb6A_dQkIQRGCgTtHkT2-CFH0Jz9nRIiYcDUOA/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwXFFbl1nI9s7Xzr_apBhXZfNx4ZKGGnW91pT5RXsodVq-8Hd8WhSD6kGxZWKqynFM8Qg/exec";
 const UM_ANO_EM_MS = 31536000000;
 
 // === 1. VARIÁVEIS GERAIS ===
